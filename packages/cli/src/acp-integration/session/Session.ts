@@ -369,10 +369,6 @@ import {
 } from './repeated-tool-failure-guard.js';
 
 const debugLogger = createDebugLogger('SESSION');
-const permissionRequestTails = new WeakMap<
-  AgentSideConnection,
-  Promise<void>
->();
 const USER_CANCEL_ABORT_REASON = 'qwen:user-cancel';
 const NEW_PROMPT_ABORT_REASON = 'qwen:new-prompt';
 const SESSION_DISPOSE_ABORT_REASON = 'qwen:session-dispose';
@@ -2053,6 +2049,15 @@ export class Session implements SessionContext {
   private restoringAskUserQuestionCallIds: Set<string> | undefined;
   /** Once any restored call is unattended-terminated, remaining batch skips follow. */
   private restoredAskUserQuestionSkipPersistence = false;
+
+  /**
+   * Tail of this session's permission queue (questions go through it too).
+   * The serialization unit is the session, not the `AgentSideConnection`: one
+   * daemon child owns a single connection that all of its sessions share, so a
+   * connection-wide queue would hold every session's request behind whichever
+   * one is still waiting on a human, without ever publishing it to a client.
+   */
+  private permissionRequestTail: Promise<void> = Promise.resolve();
 
   // Implement SessionContext interface
   readonly sessionId: string;
@@ -9354,21 +9359,11 @@ export class Session implements SessionContext {
     await this.sendUpdate(update);
   }
 
-  /**
-   * Requests permission from the client for a tool call.
-   * Used by SubAgentTracker for sub-agent approval requests.
-   */
-  async requestPermission(
-    params: RequestPermissionRequest,
-  ): Promise<RequestPermissionResponse> {
-    return this.client.requestPermission(params);
-  }
-
   #requestPermissionQueued(
     params: RequestPermissionRequest,
     signal: AbortSignal,
   ): Promise<RequestPermissionResponse> {
-    const prior = permissionRequestTails.get(this.client) ?? Promise.resolve();
+    const prior = this.permissionRequestTail;
     const transportRequest = prior.then(() =>
       signal.aborted
         ? requestPermissionWithAbort(this.client, params, signal)
@@ -9390,7 +9385,7 @@ export class Session implements SessionContext {
     ]).finally(() => {
       if (abortListener) signal.removeEventListener('abort', abortListener);
     });
-    permissionRequestTails.set(this.client, tail);
+    this.permissionRequestTail = tail;
     return requestPermissionWithAbort(
       { requestPermission: () => transportRequest },
       params,

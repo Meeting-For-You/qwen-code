@@ -1598,23 +1598,104 @@ describe('Session', () => {
     );
   });
 
-  it('serializes permissions across sessions sharing one ACP connection', async () => {
-    let resolveFirst:
-      | ((response: RequestPermissionResponse) => void)
-      | undefined;
-    vi.mocked(mockClient.requestPermission)
-      .mockImplementationOnce(
-        () =>
-          new Promise<RequestPermissionResponse>((resolve) => {
-            resolveFirst = resolve;
-          }),
-      )
-      .mockResolvedValueOnce({
-        outcome: {
-          outcome: 'selected',
-          optionId: core.ToolConfirmationOutcome.ProceedOnce,
+  // One daemon child owns a single AgentSideConnection that all of its
+  // sessions share, so these tests pin that a session which is waiting on a
+  // human never delays a sibling's permission request.
+  it("publishes a session's tool approval while a sibling's question is unanswered", async () => {
+    const answers = new Map<
+      string,
+      (response: RequestPermissionResponse) => void
+    >();
+    vi.mocked(mockClient.requestPermission).mockImplementation(
+      (request) =>
+        new Promise<RequestPermissionResponse>((resolve) => {
+          answers.set(request.sessionId, resolve);
+        }),
+    );
+    const askExecute = vi.fn();
+    const skillExecute = vi.fn().mockResolvedValue({
+      llmContent: 'skill loaded',
+      returnDisplay: 'skill loaded',
+    });
+    mockToolRegistry.getTool.mockImplementation((name: string) =>
+      name === core.ToolNames.ASK_USER_QUESTION
+        ? mockConfirmingTool(name, askExecute)
+        : mockConfirmingTool(name, skillExecute, 'info'),
+    );
+    const toolCallStream = (id: string, name: string) =>
+      createStreamWithChunks([
+        {
+          type: core.StreamEventType.CHUNK,
+          value: { functionCalls: [{ id, name, args: {} }] },
         },
-      });
+      ]);
+    mockChat.sendMessageStream = vi
+      .fn()
+      .mockResolvedValueOnce(
+        toolCallStream('question-call', core.ToolNames.ASK_USER_QUESTION),
+      );
+    const secondChat = {
+      ...mockChat,
+      sendMessageStream: vi
+        .fn()
+        .mockResolvedValueOnce(toolCallStream('skill-call', 'skill'))
+        .mockResolvedValue(createEmptyStream()),
+    } as unknown as GeminiChat;
+    const secondConfig = {
+      ...mockConfig,
+      getSessionId: vi.fn().mockReturnValue('second-session-id'),
+      getGeminiClient: vi.fn().mockReturnValue({
+        ...mockGeminiClient,
+        getChat: vi.fn().mockReturnValue(secondChat),
+      }),
+    } as unknown as Config;
+    const secondSession = new Session(
+      'second-session-id',
+      secondConfig,
+      mockClient,
+      mockSettings,
+    );
+
+    const first = session.prompt({
+      sessionId: 'test-session-id',
+      prompt: [{ type: 'text', text: 'ask me first' }],
+    });
+    await vi.waitFor(() => {
+      expect(answers.has('test-session-id')).toBe(true);
+    });
+
+    const second = secondSession.prompt({
+      sessionId: 'second-session-id',
+      prompt: [{ type: 'text', text: 'load the skill' }],
+    });
+    await vi.waitFor(() => {
+      expect(answers.has('second-session-id')).toBe(true);
+    });
+    answers.get('second-session-id')?.({
+      outcome: {
+        outcome: 'selected',
+        optionId: core.ToolConfirmationOutcome.ProceedOnce,
+      },
+    });
+
+    // The sibling runs its tool and finishes while the question stays open.
+    await expect(second).resolves.toEqual({ stopReason: 'end_turn' });
+    expect(skillExecute).toHaveBeenCalledOnce();
+    expect(askExecute).not.toHaveBeenCalled();
+
+    answers.get('test-session-id')?.({ outcome: { outcome: 'cancelled' } });
+    await first;
+    secondSession.dispose();
+  });
+
+  it('settles each session workflow approval against its own run registry', async () => {
+    const settle: Array<(response: RequestPermissionResponse) => void> = [];
+    vi.mocked(mockClient.requestPermission).mockImplementation(
+      () =>
+        new Promise<RequestPermissionResponse>((resolve) => {
+          settle.push(resolve);
+        }),
+    );
     const secondWorkflowRunRegistry = {
       ...mockWorkflowRunRegistry,
       setApprovalRequestCallback: vi.fn(),
@@ -1636,10 +1717,10 @@ describe('Session', () => {
       .mock.calls[0]?.[0] as core.WorkflowApprovalRequestCallback;
     const secondCallback = secondWorkflowRunRegistry.setApprovalRequestCallback
       .mock.calls[0]?.[0] as core.WorkflowApprovalRequestCallback;
-    const makeApproval = (): core.WorkflowApproval => ({
-      approvalId: 'wfap_1',
-      subagentId: 'agent-1',
-      callId: 'call-1',
+    const makeApproval = (approvalId: string): core.WorkflowApproval => ({
+      approvalId,
+      subagentId: `agent-${approvalId}`,
+      callId: `call-${approvalId}`,
       name: 'run_shell_command',
       description: 'Run command',
       confirmationDetails: {
@@ -1654,37 +1735,52 @@ describe('Session', () => {
 
     const first = firstCallback(
       { runId: 'wf_first' } as core.WorkflowTask,
-      makeApproval(),
+      makeApproval('wfap_first'),
       { command: 'echo first' },
       new AbortController().signal,
     );
     const second = secondCallback(
       { runId: 'wf_second' } as core.WorkflowTask,
-      makeApproval(),
+      makeApproval('wfap_second'),
       { command: 'echo second' },
       new AbortController().signal,
     );
 
     await vi.waitFor(() => {
-      expect(mockClient.requestPermission).toHaveBeenCalledOnce();
+      expect(mockClient.requestPermission).toHaveBeenCalledTimes(2);
     });
-    resolveFirst?.({
-      outcome: {
-        outcome: 'selected',
-        optionId: core.ToolConfirmationOutcome.ProceedOnce,
-      },
-    });
-    await Promise.all([first, second]);
-
-    expect(mockClient.requestPermission).toHaveBeenCalledTimes(2);
     expect(
       vi
         .mocked(mockClient.requestPermission)
         .mock.calls.map(([request]) => request.toolCall.toolCallId),
     ).toEqual([
-      'workflow:test-session-id:wf_first:wfap_1',
-      'workflow:second-session-id:wf_second:wfap_1',
+      'workflow:test-session-id:wf_first:wfap_first',
+      'workflow:second-session-id:wf_second:wfap_second',
     ]);
+
+    for (const resolve of settle) {
+      resolve({ outcome: { outcome: 'cancelled' } });
+    }
+    await Promise.all([first, second]);
+
+    expect(mockWorkflowRunRegistry.resolvePendingApproval.mock.calls).toEqual([
+      [
+        'wf_first',
+        'wfap_first',
+        core.ToolConfirmationOutcome.Cancel,
+        undefined,
+      ],
+    ]);
+    expect(secondWorkflowRunRegistry.resolvePendingApproval.mock.calls).toEqual(
+      [
+        [
+          'wf_second',
+          'wfap_second',
+          core.ToolConfirmationOutcome.Cancel,
+          undefined,
+        ],
+      ],
+    );
     secondSession.dispose();
   });
 
