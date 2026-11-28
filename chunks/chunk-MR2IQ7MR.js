@@ -8,7 +8,7 @@ import {
   staleArgsWarning,
   validateAuthMethod,
   writeSkillArgs
-} from "./chunk-YDNVCQFA.js";
+} from "./chunk-MEGIL7AG.js";
 import {
   isKittyProtocolEnabled
 } from "./chunk-NYX53SV4.js";
@@ -75,7 +75,7 @@ import {
   getExtendedSystemInfo,
   getGitVersion,
   getNpmVersion
-} from "./chunk-V6L2LHWS.js";
+} from "./chunk-X43BINCK.js";
 import {
   isInlineModelOverrideAllowed,
   parseAcpModelOption

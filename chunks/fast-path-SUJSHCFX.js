@@ -373,7 +373,7 @@ async function maybeOpenWebShellBrowser(handle, open, openWithAuth) {
   } catch {
     return;
   }
-  const { maybeOpenWebShellBrowser: openBrowser } = await import("./serve-3ORXEYVT.js");
+  const { maybeOpenWebShellBrowser: openBrowser } = await import("./serve-NU3L3AUO.js");
   await openBrowser(handle, true, openWithAuth);
 }
 __name(maybeOpenWebShellBrowser, "maybeOpenWebShellBrowser");
@@ -446,7 +446,7 @@ async function tryRunServeFastPath(rawArgv = process.argv.slice(2)) {
       process.exit(1);
     }
   }
-  const { runQwenServe } = await import("./run-qwen-serve-ONM5PWG3.js");
+  const { runQwenServe } = await import("./run-qwen-serve-HYIU7V6S.js");
   let handle;
   try {
     handle = await runQwenServe(parsed.options, {

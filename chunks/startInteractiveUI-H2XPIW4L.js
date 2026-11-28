@@ -2,7 +2,7 @@
 "use strict";
 import {
   startPostRenderPrefetches
-} from "./chunk-YEXHWRCS.js";
+} from "./chunk-BRKGL6SK.js";
 import {
   useAutoAcceptIndicator
 } from "./chunk-FKCXI3MW.js";
@@ -32,7 +32,7 @@ import {
 } from "./chunk-TDNVS5YO.js";
 import {
   StreamJsonOutputAdapter
-} from "./chunk-AELOR5TS.js";
+} from "./chunk-JOWSMOJ5.js";
 import {
   BuiltinCommandLoader,
   BundledSkillLoader,
@@ -79,14 +79,14 @@ import {
   resetBackgroundStateForSessionSwitch,
   serializeUserPromptExpansionPrompt,
   supportsMatchers
-} from "./chunk-GAGATBZR.js";
+} from "./chunk-MR2IQ7MR.js";
 import {
   EXTENSION_RELOAD_FAILED_REASON,
   ExtensionRefreshState,
   appEvents,
   cleanupReviewWorktreeLeases,
   loadHierarchicalGeminiMemory
-} from "./chunk-YDNVCQFA.js";
+} from "./chunk-MEGIL7AG.js";
 import {
   disableKittyProtocol,
   isKittyProtocolEnabled,
@@ -275,7 +275,7 @@ import {
   themeManager
 } from "./chunk-QFCDF5PL.js";
 import "./chunk-KW7NOTN6.js";
-import "./chunk-DAUWE5EB.js";
+import "./chunk-HMFUNCO3.js";
 import "./chunk-6H67XLET.js";
 import "./chunk-EBL2BCIX.js";
 import {
@@ -330,8 +330,8 @@ import {
 import "./chunk-YTDVNSUQ.js";
 import {
   getExtendedSystemInfo
-} from "./chunk-V6L2LHWS.js";
-import "./chunk-XFFYX5QQ.js";
+} from "./chunk-X43BINCK.js";
+import "./chunk-QCWBBOXL.js";
 import "./chunk-7U5G6JXI.js";
 import "./chunk-WCCLLK7X.js";
 import {

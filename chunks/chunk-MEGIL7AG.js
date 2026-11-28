@@ -2,7 +2,7 @@
 "use strict";
 import {
   serveCommand
-} from "./chunk-DAUWE5EB.js";
+} from "./chunk-HMFUNCO3.js";
 import {
   listCommand
 } from "./chunk-EBL2BCIX.js";
@@ -39,7 +39,7 @@ import {
 } from "./chunk-YTDVNSUQ.js";
 import {
   CLI_VERSION
-} from "./chunk-XFFYX5QQ.js";
+} from "./chunk-QCWBBOXL.js";
 import {
   collectProviderModelsForProtocol,
   getAuthTypeFromEnv,

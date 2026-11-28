@@ -3868,13 +3868,13 @@ async function loadServeRuntimeModules() {
     workspaceRegistryModule,
     promptLedgerModule
   ] = await Promise.all([
-    import("./server-RY6ZHTOR.js"),
+    import("./server-JSSDQNB6.js"),
     import("./bridge-DYWF3JNI.js"),
     import("./spawnChannel-U7IR6NWM.js"),
     import("./process-registry-PMJOA5CO.js"),
     import("./workspace-service-SZQJSUSO.js"),
     import("./types-WYCFCEHR.js"),
-    import("./daemon-status-provider-HPTCADHB.js"),
+    import("./daemon-status-provider-HLPKB4BR.js"),
     import("./workspace-providers-status-SAYMRY4U.js"),
     import("./workspace-skills-status-MSAJNURH.js"),
     import("./total-session-admission-JLSD5IF4.js"),

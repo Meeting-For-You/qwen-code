@@ -2,7 +2,7 @@
 "use strict";
 import {
   appEvents
-} from "./chunk-YDNVCQFA.js";
+} from "./chunk-MEGIL7AG.js";
 import {
   CUSTOM_SANDBOX_IMAGE_ENV_VAR,
   HOST_UPDATE_RELAUNCH_ENV_VAR,

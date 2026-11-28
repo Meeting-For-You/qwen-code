@@ -2,7 +2,7 @@
 "use strict";
 import {
   appEvents
-} from "./chunk-YDNVCQFA.js";
+} from "./chunk-MEGIL7AG.js";
 import {
   assembleMcpServers,
   getPendingGatedMcpServers,

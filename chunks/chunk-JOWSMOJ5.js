@@ -2,7 +2,7 @@
 "use strict";
 import {
   functionResponsePartsToString
-} from "./chunk-GAGATBZR.js";
+} from "./chunk-MR2IQ7MR.js";
 import {
   observeHeadlessToolResultProjection,
   observeHeadlessToolResultWire,

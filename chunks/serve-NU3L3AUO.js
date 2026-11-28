@@ -3,7 +3,7 @@
 import {
   maybeOpenWebShellBrowser,
   serveCommand
-} from "./chunk-DAUWE5EB.js";
+} from "./chunk-HMFUNCO3.js";
 import "./chunk-6H67XLET.js";
 import "./chunk-UXEO7E3V.js";
 import "./chunk-7U5G6JXI.js";

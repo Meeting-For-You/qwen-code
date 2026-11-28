@@ -2,7 +2,7 @@
 "use strict";
 import {
   BaseJsonOutputAdapter
-} from "./chunk-AELOR5TS.js";
+} from "./chunk-JOWSMOJ5.js";
 import {
   observeHeadlessJsonToolResultWire
 } from "./chunk-PROASXZN.js";

@@ -3,7 +3,7 @@
 import {
   getGitVersion,
   getNpmVersion
-} from "./chunk-V6L2LHWS.js";
+} from "./chunk-X43BINCK.js";
 import {
   buildEnvStatusFromEnv,
   snapshotProcessEnv
