@@ -103,6 +103,8 @@ interface WorkspaceSectionProps {
    * while channel grouping is on: channel sessions group by channel type.
    */
   sessionGroupOverride?: SessionGroupOverride;
+  /** Optional host-supplied allowlist of sessionIds to display. */
+  visibleSessionIds?: ReadonlySet<string>;
   ungroupedLabel: string;
   searchQuery?: string;
   expanded?: boolean;
@@ -154,6 +156,7 @@ export function WorkspaceSection({
   sourceType,
   channelGroupingEnabled = false,
   sessionGroupOverride,
+  visibleSessionIds,
   ungroupedLabel,
   searchQuery = '',
   expanded: controlledExpanded,
@@ -447,6 +450,9 @@ export function WorkspaceSection({
     return sessions
       .map((session) => mapSession?.(session) ?? session)
       .filter((session) => {
+        if (visibleSessionIds && !visibleSessionIds.has(session.sessionId)) {
+          return false;
+        }
         if (excludePinned && session.isPinned) return false;
         if (!query) return true;
         const label = (session.displayName || '').toLowerCase();
@@ -456,7 +462,7 @@ export function WorkspaceSection({
           sessionMatchesGitQuery(session, query)
         );
       });
-  }, [excludePinned, mapSession, searchQuery, sessions]);
+  }, [excludePinned, mapSession, searchQuery, sessions, visibleSessionIds]);
   const directSessions =
     searchActive || showAllSessions || !limitSessions
       ? visibleSessions

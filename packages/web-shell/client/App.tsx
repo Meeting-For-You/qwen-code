@@ -1081,6 +1081,12 @@ export interface WebShellProps {
    * the sidebar renders exactly as it does without this prop.
    */
   sessionGroupOverride?: SessionGroupOverride;
+  /**
+   * Optional allowlist of session IDs to show in the sidebar. When omitted,
+   * all daemon sessions are displayed. The active session is always kept
+   * visible even before the host refreshes the allowlist.
+   */
+  visibleSessionIds?: ReadonlySet<string>;
   /** Built-in @ mention providers to enable. Defaults to all built-ins. */
   builtinAtProviders?: WebShellBuiltinAtProvidersConfig;
   /**
@@ -1987,6 +1993,7 @@ export function App({
   onSlashCommand,
   newSessionSuggestionEnabled,
   sessionGroupOverride,
+  visibleSessionIds,
   builtinAtProviders,
   atProviders,
   composerTagIcons,
@@ -2809,10 +2816,15 @@ export function App({
   const lastNotifiedSessionIdRef = useRef<string | undefined>(undefined);
   const lastNotifiedWorkspaceIdRef = useRef<string | undefined>(undefined);
   const lastNotifiedWorkspaceCwdRef = useRef<string | undefined>(undefined);
-  const displayMessages = useMemo(
-    () => buildDisplayMessages(messages, recapMessage),
-    [messages, recapMessage],
-  );
+  const [pendingBootstrapMessage, setPendingBootstrapMessage] =
+    useState<Message | null>(null);
+  const displayMessages = useMemo(() => {
+    const built = buildDisplayMessages(messages, recapMessage);
+    if (built.length === 0 && pendingBootstrapMessage) {
+      return [pendingBootstrapMessage];
+    }
+    return built;
+  }, [messages, pendingBootstrapMessage, recapMessage]);
   useEffect(() => {
     const failed = failedPromptRef.current;
     if (!failed) return;
@@ -6336,10 +6348,49 @@ export function App({
       if (!hasAsyncPreflight && shouldShowPreparing) {
         startPreparing();
       }
+      const shouldOptimisticallyShowBootstrap =
+        !connectionRef.current.sessionId &&
+        opts?.optimisticUserMessage !== false &&
+        !preparedPrompt.trimStart().startsWith('/');
+      if (shouldOptimisticallyShowBootstrap) {
+        setPendingBootstrapMessage({
+          id: 'optimistic-bootstrap-prompt',
+          role: 'user',
+          content: preparedPrompt,
+          timestamp: Date.now(),
+          ...(preparedInputAnnotations.length > 0
+            ? { inputAnnotations: preparedInputAnnotations }
+            : {}),
+          ...(images && images.length > 0
+            ? {
+                images: images.map((img) => ({
+                  data: img.data,
+                  mimeType: img.media_type,
+                })),
+              }
+            : {}),
+          ...(files && files.length > 0
+            ? {
+                files: files.map((file) => ({
+                  name: file.name,
+                  mimeType: file.media_type,
+                  data: file.data,
+                  text: file.text,
+                  attachmentId: file.attachmentId,
+                })),
+              }
+            : {}),
+        });
+      }
       const existingSessionWorkspaceCwd = getComposerWorkspaceCwd();
       let allocatedSessionId: string | undefined;
       try {
         allocatedSessionId = await ensureSessionForPrompt();
+      } catch (error) {
+        if (shouldOptimisticallyShowBootstrap && appMountedRef.current) {
+          setPendingBootstrapMessage(null);
+        }
+        throw error;
       } finally {
         if (appMountedRef.current && shouldShowPreparing) {
           finishPreparing();
@@ -6347,6 +6398,9 @@ export function App({
       }
       if (!appMountedRef.current) return;
       if (!admissionSourceIsCurrent(allocatedSessionId)) {
+        if (shouldOptimisticallyShowBootstrap) {
+          setPendingBootstrapMessage(null);
+        }
         restoreCancelledSubmitState();
         return;
       }
@@ -6463,6 +6517,9 @@ export function App({
           options?: SendPromptOptionsWithRetry,
         ) => ReturnType<typeof sessionActions.sendPrompt>
       )(preparedPrompt, promptOptions);
+      if (shouldOptimisticallyShowBootstrap) {
+        setPendingBootstrapMessage(null);
+      }
       if (
         sessionIdAfterEnsure &&
         opts?.optimisticUserMessage !== false &&
@@ -12423,6 +12480,7 @@ export function App({
                   sessionActions={sidebarOptions.sessionActions}
                   footer={sidebarOptions.footer}
                   sessionGroupOverride={sessionGroupOverride}
+                  visibleSessionIds={visibleSessionIds}
                 />
               </div>
             )}
@@ -13146,8 +13204,9 @@ export function App({
                                     : undefined
                                 }
                                 isResponding={
-                                  streamingState !== 'idle' &&
-                                  !suppressFailedPromptRetryStreaming
+                                  pendingBootstrapMessage !== null ||
+                                  (streamingState !== 'idle' &&
+                                    !suppressFailedPromptRetryStreaming)
                                 }
                                 transcriptReloadPaused={
                                   streamingState !== 'idle'
