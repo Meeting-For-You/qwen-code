@@ -5,7 +5,10 @@ import {
   useWorkspace,
   useWorkspaceActions,
 } from '@qwen-code/webui/daemon-react-sdk';
-import type { DaemonWorkspaceCapability } from '@qwen-code/sdk/daemon';
+import type {
+  DaemonCapabilities,
+  DaemonWorkspaceCapability,
+} from '@qwen-code/sdk/daemon';
 import { App, type WebShellProps } from '../App';
 import {
   WEB_SHELL_HISTORY_PAGE_SIZE,
@@ -36,17 +39,26 @@ export function WorkspaceSessionProvider({
   webShellProps,
 }: WorkspaceSessionProviderProps) {
   const workspace = useWorkspace();
-  const workspaceActions = useWorkspaceActions();
+  const { addWorkspace } = useWorkspaceActions();
+  const { refreshCapabilities } = workspace;
+  const hasCapabilities = workspace.capabilities !== undefined;
   const [usePrimaryNewSession, setUsePrimaryNewSession] = useState(false);
   const [registeredWorkspace, setRegisteredWorkspace] = useState<{
     requestedCwd: string;
     workspace: DaemonWorkspaceCapability;
   }>();
   const [registrationErrorCwd, setRegistrationErrorCwd] = useState<string>();
+  const refreshRef = useRef<
+    | {
+        cwd: string;
+        promise: Promise<DaemonCapabilities | undefined>;
+      }
+    | undefined
+  >(undefined);
   const registrationRef = useRef<
     | {
         cwd: string;
-        promise: Promise<DaemonWorkspaceCapability>;
+        promise: ReturnType<typeof addWorkspace>;
       }
     | undefined
   >(undefined);
@@ -95,44 +107,61 @@ export function WorkspaceSessionProvider({
     [webShellProps.language],
   );
   useEffect(() => {
-    if (!lockWorkspaceCwd || !workspace.capabilities || pathWorkspace) return;
+    if (pathWorkspace || refreshRef.current?.cwd !== lockWorkspaceCwd) {
+      refreshRef.current = undefined;
+    }
+    if (!lockWorkspaceCwd || !hasCapabilities || pathWorkspace) return;
     if (registeredWorkspace?.requestedCwd === lockWorkspaceCwd) return;
     if (registrationErrorCwd === lockWorkspaceCwd) return;
 
-    if (registrationRef.current?.cwd !== lockWorkspaceCwd) {
-      registrationRef.current = {
-        cwd: lockWorkspaceCwd,
-        promise: workspaceActions
-          .addWorkspace(lockWorkspaceCwd, { persist: true })
-          .then((result) => {
-            if (result.persisted !== true) {
-              throw new Error('Workspace registration was not persisted');
-            }
-            return result;
-          }),
-      };
-    }
-
     let cancelled = false;
-    void registrationRef.current.promise
-      .then(async (result) => {
+    const resolveWorkspace = async () => {
+      if (
+        refreshCapabilities &&
+        registrationRef.current?.cwd !== lockWorkspaceCwd
+      ) {
+        refreshRef.current ??= {
+          cwd: lockWorkspaceCwd,
+          promise: Promise.resolve(refreshCapabilities()).catch(
+            () => undefined,
+          ),
+        };
+        const capabilities = await refreshRef.current.promise;
         if (cancelled) return;
+        if (
+          capabilities?.workspaceCwd === lockWorkspaceCwd ||
+          capabilities?.workspaces?.some(
+            (entry) => entry.cwd === lockWorkspaceCwd,
+          )
+        )
+          return;
+      }
+
+      try {
+        if (registrationRef.current?.cwd !== lockWorkspaceCwd) {
+          registrationRef.current = {
+            cwd: lockWorkspaceCwd,
+            promise: addWorkspace(lockWorkspaceCwd, { persist: true }),
+          };
+        }
+        const result = await registrationRef.current.promise;
+        if (cancelled) return;
+        if (result.persisted !== true) {
+          throw new Error('Workspace registration was not persisted');
+        }
         setRegisteredWorkspace({
           requestedCwd: lockWorkspaceCwd,
           workspace: result,
         });
         setRegistrationErrorCwd(undefined);
-        try {
-          await workspace.refreshCapabilities?.();
-        } catch {
-          // Registration succeeded; a later capabilities refresh can reconcile.
-        }
-      })
-      .catch(() => {
+        await Promise.resolve(refreshCapabilities?.()).catch(() => undefined);
+      } catch {
         if (!cancelled) {
           setRegistrationErrorCwd(lockWorkspaceCwd);
         }
-      });
+      }
+    };
+    void resolveWorkspace();
     return () => {
       cancelled = true;
     };
@@ -140,16 +169,16 @@ export function WorkspaceSessionProvider({
     pathWorkspace,
     registeredWorkspace,
     registrationErrorCwd,
-    workspace,
-    workspace.capabilities,
-    workspace.refreshCapabilities,
-    workspaceActions,
+    hasCapabilities,
+    refreshCapabilities,
+    addWorkspace,
     lockWorkspaceCwd,
   ]);
 
   if (
     (effectiveWorkspaceCwd || effectiveWorkspaceId) &&
-    workspace.status === 'error'
+    workspace.status === 'error' &&
+    (!lockWorkspaceCwd || !hasCapabilities)
   ) {
     return (
       <WorkspaceUnavailableState
@@ -181,7 +210,11 @@ export function WorkspaceSessionProvider({
       </div>
     );
   }
-  if (lockWorkspaceCwd && registrationErrorCwd === lockWorkspaceCwd) {
+  if (
+    lockWorkspaceCwd &&
+    !targetWorkspace &&
+    registrationErrorCwd === lockWorkspaceCwd
+  ) {
     return (
       <WorkspaceUnavailableState
         title={t('workspace.loadFailed')}
@@ -191,6 +224,7 @@ export function WorkspaceSessionProvider({
         icon={<WifiOffIcon />}
         onAction={() => {
           registrationRef.current = undefined;
+          refreshRef.current = undefined;
           setRegistrationErrorCwd(undefined);
         }}
       />

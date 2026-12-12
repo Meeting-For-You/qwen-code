@@ -418,7 +418,14 @@ function renderSidebar(
         | 'delete'
       )[];
     };
-  } = {},
+  } & Pick<
+    React.ComponentProps<typeof WebShellSidebar>,
+    | 'showAllWorkspaces'
+    | 'hidePrimaryWorkspaceHeader'
+    | 'externalSessions'
+    | 'visibleSessionIds'
+    | 'sessionGroupOverride'
+  > = {},
 ) {
   act(() => {
     root.render(
@@ -442,6 +449,11 @@ function renderSidebar(
           lockedWorkspaceCwd={overrides.lockedWorkspaceCwd}
           lockedWorkspace={overrides.lockedWorkspace}
           sessionActions={overrides.sessionActions}
+          showAllWorkspaces={overrides.showAllWorkspaces}
+          hidePrimaryWorkspaceHeader={overrides.hidePrimaryWorkspaceHeader}
+          externalSessions={overrides.externalSessions}
+          visibleSessionIds={overrides.visibleSessionIds}
+          sessionGroupOverride={overrides.sessionGroupOverride}
         />
       </I18nProvider>,
     );
@@ -839,6 +851,114 @@ describe('WebShellSidebar workspace removal', () => {
     act(() => click(addButton!));
 
     expect(onOpenAddWorkspace).toHaveBeenCalledOnce();
+  });
+
+  it('groups mounted and external sessions in one locked sidebar', async () => {
+    const calls: string[] = [];
+    useWorkspaceSessionCatalog(async (cwd) => {
+      calls.push(cwd);
+      return cwd === '/tmp/project'
+        ? [
+            {
+              sessionId: 'primary-session',
+              workspaceCwd: cwd,
+              displayName: 'Primary live',
+            },
+            {
+              sessionId: 'hidden-session',
+              workspaceCwd: cwd,
+              displayName: 'Hidden live',
+            },
+            {
+              sessionId: 'channel-session',
+              workspaceCwd: cwd,
+              displayName: 'Channel live',
+              sourceType: 'channel',
+            },
+          ]
+        : [
+            {
+              sessionId: 'secondary-session',
+              workspaceCwd: cwd,
+              displayName: 'Secondary live',
+            },
+          ];
+    });
+    const group = { id: 'host', label: 'Host group' };
+    const onLoadSession = vi.fn();
+    const options = {
+      onLoadSession,
+      showAllWorkspaces: true,
+      hidePrimaryWorkspaceHeader: true,
+      lockedWorkspaceCwd: '/tmp/other',
+      externalSessions: [
+        {
+          sessionId: 'primary-session',
+          title: 'Obsolete primary',
+          workspaceCwd: '/tmp/evicted',
+        },
+        {
+          sessionId: 'external-session',
+          title: 'External history',
+          workspaceCwd: '/tmp/evicted',
+        },
+        { sessionId: 'no-workspace', title: 'History without workspace' },
+        { sessionId: 'hidden-external', title: 'Hidden external' },
+      ],
+      visibleSessionIds: new Set([
+        'primary-session',
+        'secondary-session',
+        'external-session',
+        'no-workspace',
+        'channel-session',
+      ]),
+      sessionGroupOverride: {
+        'primary-session': group,
+        'secondary-session': group,
+        'external-session': group,
+        'no-workspace': group,
+      },
+    };
+    renderSidebar(options);
+    await act(async () => {});
+
+    expect(new Set(calls)).toEqual(new Set(['/tmp/project', '/tmp/other']));
+    const section = container.querySelector('section[aria-label="Host group"]');
+    expect(section).not.toBeNull();
+    const rows = Array.from(
+      section!.querySelectorAll<HTMLElement>('[data-web-shell-session-title]'),
+    );
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Primary live',
+      'Secondary live',
+      'External history',
+      'History without workspace',
+    ]);
+    expect(container.querySelector('[class*="workspacePicker"]')).toBeNull();
+    expect(container.textContent).not.toMatch(
+      /Obsolete primary|Hidden live|Hidden external|Channel live/,
+    );
+    expect(sessionAction('External history')).toBeUndefined();
+    expect(sessionAction('History without workspace')).toBeUndefined();
+
+    await act(async () => {
+      for (const row of rows.slice(1)) click(row);
+    });
+    expect(onLoadSession.mock.calls).toEqual([
+      ['secondary-session', '/tmp/other'],
+      ['external-session', '/tmp/evicted'],
+      ['no-workspace', undefined],
+    ]);
+
+    renderSidebar({
+      ...options,
+      workspaces: capabilities.workspaces.filter(
+        (workspace) => workspace.primary,
+      ),
+    });
+    await act(async () => {});
+    expect(container.textContent).toContain('Primary live');
+    expect(container.textContent).not.toContain('Secondary live');
   });
 
   it('scopes pinned and archived sessions to a locked secondary workspace', async () => {
