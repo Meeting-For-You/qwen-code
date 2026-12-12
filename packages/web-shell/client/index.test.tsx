@@ -328,8 +328,12 @@ describe('WebShellWithProviders top-level boundary', () => {
     document.body.appendChild(container);
     const root = createRoot(container);
     mounted.push({ root, container });
-    act(() => root.render(<WebShellWithProviders lockWorkspaceCwd="/a" />));
-    act(() => root.render(<WebShellWithProviders lockWorkspaceCwd="/b" />));
+    await act(async () =>
+      root.render(<WebShellWithProviders lockWorkspaceCwd="/a" />),
+    );
+    await act(async () =>
+      root.render(<WebShellWithProviders lockWorkspaceCwd="/b" />),
+    );
 
     await act(async () => {
       resolveA({ id: 'a', cwd: '/a', primary: false, persisted: true });
@@ -343,7 +347,7 @@ describe('WebShellWithProviders top-level boundary', () => {
     });
     expect(sessionProviderProps.at(-1)).toMatchObject({ workspaceCwd: '/b' });
     expect(appProps.at(-1)).toMatchObject({ lockedWorkspaceCwd: '/b' });
-    expect(refreshCapabilities).toHaveBeenCalledTimes(1);
+    expect(refreshCapabilities).toHaveBeenCalledTimes(3);
   });
 
   it('catches a daemon-provider render crash instead of white-screening', () => {

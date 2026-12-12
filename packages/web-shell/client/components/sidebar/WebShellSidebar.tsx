@@ -29,6 +29,7 @@ import type {
   DaemonWorkspaceRemovalActivity,
   SessionMetadataResult,
 } from '@qwen-code/sdk/daemon';
+import type { WebShellExternalSession } from '../../App';
 import {
   ActivityIcon,
   BlocksIcon,
@@ -406,6 +407,8 @@ interface WebShellSidebarProps {
   hideProjectHeader?: boolean;
   /** Whether to hide the primary workspace's folder row. Defaults to false (shown). */
   hidePrimaryWorkspaceHeader?: boolean;
+  showAllWorkspaces?: boolean;
+  externalSessions?: readonly WebShellExternalSession[];
   /** Whether to hide the Tasks / Channels source tabs above the session list. Defaults to false (shown). */
   hideSessionSourceTabs?: boolean;
   /** Customize which action buttons appear on session rows. */
@@ -864,6 +867,8 @@ export function WebShellSidebar({
   primaryNav: primaryNavOptions,
   hideProjectHeader,
   hidePrimaryWorkspaceHeader,
+  showAllWorkspaces,
+  externalSessions,
   hideSessionSourceTabs,
   sessionActions: sessionActionsOptions,
   footer,
@@ -871,6 +876,9 @@ export function WebShellSidebar({
   visibleSessionIds,
 }: WebShellSidebarProps) {
   const { t } = useI18n();
+  const unifiedWorkspaceSessions = Boolean(
+    showAllWorkspaces && hidePrimaryWorkspaceHeader,
+  );
   const connection = useConnection();
   const actions = useActions();
   const workspaceActions = useWorkspaceActions();
@@ -973,7 +981,9 @@ export function WebShellSidebar({
     ? workspaces.find((entry) => entry.cwd === lockedWorkspaceCwd)
     : undefined;
   const includePrimaryWorkspaceSessions =
-    !lockedWorkspaceCwd || lockedWorkspace?.primary === true;
+    showAllWorkspaces ||
+    !lockedWorkspaceCwd ||
+    lockedWorkspace?.primary === true;
   const projectName =
     getWorkspaceName(connection.workspaceCwd) || t('sidebar.projectFallback');
   const displayedWorkspaces = useMemo<DaemonWorkspaceCapability[]>(() => {
@@ -988,10 +998,19 @@ export function WebShellSidebar({
               trusted: true,
             },
           ];
+    if (showAllWorkspaces) {
+      return availableWorkspaces.filter((entry) => entry.kind !== 'live');
+    }
     return lockedWorkspaceCwd
       ? availableWorkspaces.filter((entry) => entry.cwd === lockedWorkspaceCwd)
       : availableWorkspaces;
-  }, [connection.workspaceCwd, lockedWorkspaceCwd, projectName, workspaces]);
+  }, [
+    connection.workspaceCwd,
+    lockedWorkspaceCwd,
+    projectName,
+    showAllWorkspaces,
+    workspaces,
+  ]);
   const liveStateWorkspaceCwds = useMemo(
     () =>
       displayedWorkspaces
@@ -1053,7 +1072,7 @@ export function WebShellSidebar({
   } = useWebShellSessions({
     autoLoad:
       sessionCatalogRequestsEnabled && !primaryWorkspaceSessionLiveStateEnabled,
-    enabled: includePrimaryWorkspaceSessions,
+    enabled: includePrimaryWorkspaceSessions && !unifiedWorkspaceSessions,
     pageSize: SESSION_LIST_PAGE_SIZE,
     archiveState: 'active',
     ...(selectedSessionSource ? { sourceType: selectedSessionSource } : {}),
@@ -1067,10 +1086,6 @@ export function WebShellSidebar({
   // must NOT settle it: a latch consumed against a failed request would treat
   // every section from the eventual successful reload as brand-new,
   // auto-collapsing and persisting over the user's restored expansions.
-  const sessionsCatalogReady =
-    !organizationEnabled ||
-    !includePrimaryWorkspaceSessions ||
-    sessionsPage !== undefined;
   // Which source the settled sessions page belongs to. Switching the source
   // changes the catalog query key, whose entry starts without a page
   // (undefined), so reconciliation must not run until a page fetched for the
@@ -1094,7 +1109,10 @@ export function WebShellSidebar({
         sessionCatalogRequestsEnabled &&
         loadPinnedSessions &&
         !primaryWorkspaceSessionLiveStateEnabled,
-      enabled: loadPinnedSessions && includePrimaryWorkspaceSessions,
+      enabled:
+        loadPinnedSessions &&
+        includePrimaryWorkspaceSessions &&
+        !unifiedWorkspaceSessions,
       pageSize: SESSION_LIST_PAGE_SIZE,
       archiveState: 'active',
       ...(selectedSessionSource ? { sourceType: selectedSessionSource } : {}),
@@ -1342,9 +1360,18 @@ export function WebShellSidebar({
   const primaryLiveStateGroupCatalog = primaryWorkspaceCwd
     ? liveStateGroupCatalogs.get(primaryWorkspaceCwd)
     : undefined;
-  const secondaryActiveQueries = useMemo<SessionCatalogQuery[]>(
+  const activeCatalogWorkspaceCwds = useMemo(
     () =>
-      secondaryWorkspaceCwds.map((workspaceCwd) => ({
+      unifiedWorkspaceSessions
+        ? displayedWorkspaces
+            .filter((entry) => entry.trusted)
+            .map((entry) => entry.cwd)
+        : secondaryWorkspaceCwds,
+    [displayedWorkspaces, secondaryWorkspaceCwds, unifiedWorkspaceSessions],
+  );
+  const workspaceActiveQueries = useMemo<SessionCatalogQuery[]>(
+    () =>
+      activeCatalogWorkspaceCwds.map((workspaceCwd) => ({
         routeKind: 'qualified',
         workspaceCwd,
         options: {
@@ -1358,31 +1385,91 @@ export function WebShellSidebar({
             : {}),
         },
       })),
-    [organizationEnabled, secondaryWorkspaceCwds, selectedSessionSource],
+    [activeCatalogWorkspaceCwds, organizationEnabled, selectedSessionSource],
   );
-  const secondaryActiveSnapshots = useSessionCatalogQueries(
+  const workspaceActiveSnapshots = useSessionCatalogQueries(
     workspace.client,
-    secondaryActiveQueries,
+    workspaceActiveQueries,
     {
       autoLoad:
         sessionCatalogRequestsEnabled &&
-        collapsed &&
-        !secondaryWorkspaceSessionLiveStateEnabled,
+        (unifiedWorkspaceSessions ||
+          (collapsed && !secondaryWorkspaceSessionLiveStateEnabled)),
+      maxAgeMs: unifiedWorkspaceSessions ? 0 : undefined,
       pollIntervalMs:
         sessionCatalogRequestsEnabled &&
-        collapsed &&
+        (unifiedWorkspaceSessions || collapsed) &&
         !secondaryWorkspaceSessionLiveStateEnabled
           ? ACTIVE_SESSION_POLL_INTERVAL_MS
           : undefined,
     },
   );
-  const secondaryActiveSessions = useMemo(
+  const workspaceActiveSessions = useMemo(
     () =>
-      secondaryActiveSnapshots.flatMap(
-        (snapshot) => snapshot.page?.sessions ?? [],
-      ),
-    [secondaryActiveSnapshots],
+      workspaceActiveSnapshots.flatMap((snapshot, index) => {
+        const queryWorkspaceCwd = workspaceActiveQueries[index]?.workspaceCwd;
+        return (snapshot.page?.sessions ?? []).map((session) =>
+          session.workspaceCwd || !queryWorkspaceCwd
+            ? session
+            : { ...session, workspaceCwd: queryWorkspaceCwd },
+        );
+      }),
+    [workspaceActiveQueries, workspaceActiveSnapshots],
   );
+  const unifiedSessions = useMemo(() => {
+    if (!unifiedWorkspaceSessions) return sessions;
+    const byId = new Map(
+      workspaceActiveSessions.map((session) => [session.sessionId, session]),
+    );
+    for (const item of externalSessions ?? []) {
+      if (byId.has(item.sessionId)) continue;
+      byId.set(item.sessionId, {
+        sessionId: item.sessionId,
+        displayName: item.title,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        workspaceCwd: item.workspaceCwd ?? '',
+        isArchived: false,
+      });
+    }
+    return [...byId.values()];
+  }, [
+    externalSessions,
+    workspaceActiveSessions,
+    sessions,
+    unifiedWorkspaceSessions,
+  ]);
+  const unifiedCatalogPending = workspaceActiveSnapshots.some(
+    (snapshot) => snapshot.page === undefined && !snapshot.error,
+  );
+  const unifiedCatalogError = workspaceActiveSnapshots.some(
+    (snapshot) => snapshot.page === undefined && Boolean(snapshot.error),
+  );
+  const unifiedCatalogReady =
+    sessionCatalogRequestsEnabled &&
+    !unifiedCatalogPending &&
+    !unifiedCatalogError;
+  const sessionsCatalogReady = unifiedWorkspaceSessions
+    ? unifiedCatalogReady
+    : !organizationEnabled ||
+      !includePrimaryWorkspaceSessions ||
+      sessionsPage !== undefined;
+  const reloadUnifiedSessions = useCallback(() => {
+    sessionCatalogController.refreshQueries(workspaceActiveQueries);
+  }, [workspaceActiveQueries, sessionCatalogController]);
+  const previousWorkspaceReloadToken = useRef(workspaceSessionsReloadToken);
+  useEffect(() => {
+    if (previousWorkspaceReloadToken.current === workspaceSessionsReloadToken)
+      return;
+    previousWorkspaceReloadToken.current = workspaceSessionsReloadToken;
+    if (unifiedWorkspaceSessions && sessionCatalogRequestsEnabled)
+      reloadUnifiedSessions();
+  }, [
+    reloadUnifiedSessions,
+    sessionCatalogRequestsEnabled,
+    unifiedWorkspaceSessions,
+    workspaceSessionsReloadToken,
+  ]);
   const secondaryPinnedQueries = useMemo<SessionCatalogQuery[]>(
     () =>
       secondaryWorkspaceCwds.map((workspaceCwd) => ({
@@ -1407,7 +1494,10 @@ export function WebShellSidebar({
       autoLoad:
         sessionCatalogRequestsEnabled &&
         !secondaryWorkspaceSessionLiveStateEnabled,
-      enabled: organizationEnabled && selectedSessionSource !== 'channel',
+      enabled:
+        !unifiedWorkspaceSessions &&
+        organizationEnabled &&
+        selectedSessionSource !== 'channel',
     },
   );
   const secondaryPinnedSessions = useMemo(
@@ -1430,14 +1520,14 @@ export function WebShellSidebar({
       pages.push(snapshot.page?.sessions);
     }
     pages.push(sessionsPage);
-    for (const snapshot of secondaryActiveSnapshots) {
+    for (const snapshot of workspaceActiveSnapshots) {
       pages.push(snapshot.page?.sessions);
     }
     return pages;
   }, [
     includePrimaryWorkspaceSessions,
     primaryPinnedSessionsPage,
-    secondaryActiveSnapshots,
+    workspaceActiveSnapshots,
     secondaryPinnedSnapshots,
     sessionsPage,
   ]);
@@ -1525,6 +1615,9 @@ export function WebShellSidebar({
       const cwd = explicitCwd || primaryWorkspaceCwd || '';
       const workspaceEntry = workspaces.find((entry) => entry.cwd === cwd);
 
+      if (unifiedWorkspaceSessions && !explicitCwd)
+        return { kind: 'unknown', cwd };
+
       if (explicitCwd && !workspaceEntry) {
         if (!workspaceCatalogAdvertised && cwd === primaryWorkspaceCwd) {
           return { kind: 'primary', cwd };
@@ -1549,6 +1642,7 @@ export function WebShellSidebar({
     [
       lockedWorkspaceCwd,
       primaryWorkspaceCwd,
+      unifiedWorkspaceSessions,
       workspaceCatalogAdvertised,
       workspaces,
     ],
@@ -1683,7 +1777,7 @@ export function WebShellSidebar({
     }
     // The all-sessions page carries optimistic pins before the pinned page
     // refetch lands.
-    for (const rawSession of sessions) {
+    for (const rawSession of unifiedSessions) {
       addCandidate(applyOptimisticPin(rawSession), { requirePinned: true });
     }
     // A row pinned from a workspace section that no loaded page carries yet
@@ -1702,7 +1796,7 @@ export function WebShellSidebar({
     primaryPinnedSessions,
     selectedSessionSource,
     secondaryPinnedSessions,
-    sessions,
+    unifiedSessions,
   ]);
   const isCurrentSession = useCallback(
     (session: DaemonSessionSummary) =>
@@ -2129,11 +2223,11 @@ export function WebShellSidebar({
   );
   const statusSessions = useMemo(() => {
     const byIdentity = new Map<string, DaemonSessionSummary>();
-    for (const session of [...sessions, ...secondaryActiveSessions]) {
+    for (const session of [...sessions, ...workspaceActiveSessions]) {
       byIdentity.set(getIdentityForSession(session), session);
     }
     return [...byIdentity.values()];
-  }, [getIdentityForSession, secondaryActiveSessions, sessions]);
+  }, [getIdentityForSession, workspaceActiveSessions, sessions]);
   const collapsedSessionStatus = useMemo(() => {
     if (statusSessions.some((session) => session.isWaitingForPermission)) {
       return 'approval' as const;
@@ -2167,7 +2261,9 @@ export function WebShellSidebar({
       : undefined;
   useSessionCatalogPolling(
     workspace.client,
-    includePrimaryWorkspaceSessions ? catalogQuery : undefined,
+    includePrimaryWorkspaceSessions && !unifiedWorkspaceSessions
+      ? catalogQuery
+      : undefined,
     sessionCatalogRequestsEnabled && !primaryWorkspaceSessionLiveStateEnabled
       ? sessionPollInterval
       : undefined,
@@ -2265,15 +2361,15 @@ export function WebShellSidebar({
   useEffect(() => {
     if (
       !collapsed ||
-      secondaryActiveSnapshots.length !== secondaryActiveQueries.length ||
-      secondaryActiveSnapshots.some(
+      workspaceActiveSnapshots.length !== workspaceActiveQueries.length ||
+      workspaceActiveSnapshots.some(
         (snapshot) => snapshot.loading || snapshot.error,
       )
     ) {
       return;
     }
     const runningBySessionId = new Map(
-      secondaryActiveSessions
+      workspaceActiveSessions
         .filter((session) =>
           matchesSessionSource(session, selectedSessionSource),
         )
@@ -2317,9 +2413,9 @@ export function WebShellSidebar({
     collapsed,
     currentSessionIdentity,
     getIdentityForSession,
-    secondaryActiveQueries.length,
-    secondaryActiveSessions,
-    secondaryActiveSnapshots,
+    workspaceActiveQueries.length,
+    workspaceActiveSessions,
+    workspaceActiveSnapshots,
     selectedSessionSource,
     sessionSource,
   ]);
@@ -3564,7 +3660,7 @@ export function WebShellSidebar({
 
   const filteredSessions = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const sourceScopedSessions = sessions
+    const sourceScopedSessions = unifiedSessions
       .map(applyOptimisticPin)
       .filter(
         (session) =>
@@ -3586,7 +3682,7 @@ export function WebShellSidebar({
           );
         })
       : unpinnedSessions.slice();
-    if (organizationEnabled) {
+    if (organizationEnabled && !unifiedWorkspaceSessions) {
       return nextSessions;
     }
     const createdTimeById = new Map(
@@ -3606,7 +3702,8 @@ export function WebShellSidebar({
     organizationEnabled,
     searchQuery,
     selectedSessionSource,
-    sessions,
+    unifiedSessions,
+    unifiedWorkspaceSessions,
   ]);
 
   const channelCatalogLoaded = channelCatalogData !== undefined;
@@ -3726,7 +3823,12 @@ export function WebShellSidebar({
       if (!channelCatalogLoaded) return;
       // The refetch for the new source retains the previous source's page
       // until it settles; wait for a page fetched for the channel source.
-      if (settledSessionsSourceRef.current !== 'channel') return;
+      if (
+        unifiedWorkspaceSessions
+          ? !unifiedCatalogReady
+          : settledSessionsSourceRef.current !== 'channel'
+      )
+        return;
     } else {
       if (!organizationEnabled) return;
       if (!groupsCatalogReady || !sessionsCatalogReady) return;
@@ -3767,6 +3869,8 @@ export function WebShellSidebar({
     sessionSections,
     sessionSource,
     sessionsCatalogReady,
+    unifiedCatalogReady,
+    unifiedWorkspaceSessions,
   ]);
 
   useEffect(() => {
@@ -4126,14 +4230,20 @@ export function WebShellSidebar({
           tabIndex={0}
           aria-current={isCurrent ? 'page' : undefined}
           onClick={() =>
-            handleLoadSession(session.sessionId, session.workspaceCwd)
+            handleLoadSession(
+              session.sessionId,
+              session.workspaceCwd || undefined,
+            )
           }
           onDoubleClick={() => {
             if (canRenameSession(session)) startRename(session);
           }}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
-              handleLoadSession(session.sessionId, session.workspaceCwd);
+              handleLoadSession(
+                session.sessionId,
+                session.workspaceCwd || undefined,
+              );
             }
           }}
         >
@@ -4497,13 +4607,27 @@ export function WebShellSidebar({
     // empty notice before the loading notice reappears. `page === undefined`
     // is the correct "never settled" signal (mirrors `sessionsCatalogReady`
     // above): a genuinely empty result still gets a defined page.
-    if (sessionsPage === undefined) {
-      if (error) {
+    const awaitingCatalog = unifiedWorkspaceSessions
+      ? unifiedSessions.length === 0 &&
+        (!sessionCatalogRequestsEnabled ||
+          unifiedCatalogPending ||
+          unifiedCatalogError)
+      : sessionsPage === undefined;
+    if (awaitingCatalog) {
+      if (
+        unifiedWorkspaceSessions
+          ? !unifiedCatalogPending && unifiedCatalogError
+          : error
+      ) {
         return (
           <button
             className={styles.retry}
             type="button"
-            onClick={() => void reload({ interactive: true })}
+            onClick={() =>
+              unifiedWorkspaceSessions
+                ? reloadUnifiedSessions()
+                : void reload({ interactive: true })
+            }
           >
             {t('sidebar.loadFailed')}
           </button>
@@ -4593,14 +4717,20 @@ export function WebShellSidebar({
     organizationEnabled,
     overrideSessionSections,
     reload,
+    reloadUnifiedSessions,
     renderSessionRow,
     searchQuery,
     selectedSessionSource,
     sessionSections,
+    sessionCatalogRequestsEnabled,
     sessionsPage,
     showAllProjectSessions,
     t,
     toggleSessionSection,
+    unifiedCatalogError,
+    unifiedCatalogPending,
+    unifiedSessions.length,
+    unifiedWorkspaceSessions,
   ]);
 
   const archivedSection = useMemo(() => {
@@ -5393,7 +5523,11 @@ export function WebShellSidebar({
                 />
               </div>
             )}
-            {projectsExpanded && (
+            {(projectsExpanded || hideProjectHeader) &&
+              unifiedWorkspaceSessions && (
+                <div className={styles.workspaceSessionBody}>{body}</div>
+              )}
+            {projectsExpanded && !unifiedWorkspaceSessions && (
               <>
                 <div className={styles.workspacePicker}>
                   <div className={styles.workspaceList}>

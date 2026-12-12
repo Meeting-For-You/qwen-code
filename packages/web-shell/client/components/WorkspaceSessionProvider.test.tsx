@@ -131,6 +131,97 @@ describe('WorkspaceSessionProvider targets', () => {
     });
   });
 
+  it('refreshes a missing locked workspace before registering it', async () => {
+    const mounted = {
+      id: 'mounted',
+      cwd: '/work/mounted',
+      primary: false,
+      trusted: true,
+    };
+    const refreshCapabilities = vi.fn(async () => {
+      const capabilities = { workspaces: [mounted] };
+      mocks.workspace.capabilities = capabilities;
+      root.render(
+        <WorkspaceSessionProvider
+          lockWorkspaceCwd={mounted.cwd}
+          webShellProps={{}}
+        />,
+      );
+      return capabilities;
+    });
+    mocks.workspace.refreshCapabilities = refreshCapabilities;
+
+    await act(async () => {
+      root.render(
+        <WorkspaceSessionProvider
+          lockWorkspaceCwd={mounted.cwd}
+          webShellProps={{}}
+        />,
+      );
+    });
+
+    expect(refreshCapabilities).toHaveBeenCalledOnce();
+    expect(mocks.addWorkspace).not.toHaveBeenCalled();
+    expect(mocks.appProps.at(-1)?.lockedWorkspaceCwd).toBe(mounted.cwd);
+  });
+
+  it('waits for the refresh before persistently adding a still-missing locked workspace', async () => {
+    let finishRefresh!: () => void;
+    const refreshCapabilities = vi.fn().mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishRefresh = resolve;
+      }),
+    );
+    mocks.workspace.refreshCapabilities = refreshCapabilities;
+    mocks.addWorkspace.mockResolvedValue({
+      id: 'missing',
+      cwd: '/work/missing',
+      primary: false,
+      trusted: true,
+      persisted: true,
+    });
+
+    act(() =>
+      root.render(
+        <WorkspaceSessionProvider
+          lockWorkspaceCwd="/work/missing"
+          webShellProps={{}}
+        />,
+      ),
+    );
+    expect(refreshCapabilities).toHaveBeenCalledOnce();
+    expect(mocks.addWorkspace).not.toHaveBeenCalled();
+
+    await act(async () => finishRefresh());
+    expect(mocks.addWorkspace).toHaveBeenCalledWith('/work/missing', {
+      persist: true,
+    });
+    expect(mocks.appProps.at(-1)?.lockedWorkspaceCwd).toBe('/work/missing');
+  });
+
+  it('keeps the app mounted when switching between cached locked workspaces', async () => {
+    act(() =>
+      root.render(
+        <WorkspaceSessionProvider
+          lockWorkspaceCwd="/work/a"
+          webShellProps={{}}
+        />,
+      ),
+    );
+    act(() =>
+      root.render(
+        <WorkspaceSessionProvider
+          lockWorkspaceCwd="/work/b"
+          webShellProps={{}}
+        />,
+      ),
+    );
+    expect(mocks.providerMounts).toBe(1);
+    expect(mocks.providerUnmounts).toBe(0);
+    expect(mocks.appProps.at(-1)?.lockedWorkspaceCwd).toBe('/work/b');
+    expect(mocks.workspace.refreshCapabilities).not.toHaveBeenCalled();
+  });
+
   it('keeps one provider during rapid prop changes', async () => {
     const onSessionIdChange = await renderTarget('session-a', '/work/a');
 

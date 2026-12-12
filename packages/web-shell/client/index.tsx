@@ -132,6 +132,7 @@ export const StandaloneWebShell = WebShellWithProviders;
 
 export type {
   WebShellApi,
+  WebShellExternalSession,
   WebShellComposerPlaceholders,
   WebShellComposerPlaceholderState,
   WebShellSlashCommand,

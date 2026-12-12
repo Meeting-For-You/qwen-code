@@ -10402,8 +10402,19 @@ describe('App session callbacks', () => {
         { id: 'secondary', cwd: '/work/secondary', primary: false },
       ],
     };
-    renderApp({ lockedWorkspaceCwd: '/work/secondary' });
+    const { container, rerender } = renderApp({
+      lockedWorkspaceCwd: '/workspace',
+    });
     await flush();
+    expect(testState.latestChatEditorProps?.atWorkspaceCwd).toBe('/workspace');
+
+    rerender({ lockedWorkspaceCwd: '/work/secondary' });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="new-session"]')
+        ?.click();
+    });
+    expect(mockSessionActions.clearSession).toHaveBeenCalledOnce();
 
     expect(testState.latestChatEditorProps?.workspaces).toBeUndefined();
     expect(testState.latestChatEditorProps?.atWorkspaceCwd).toBe(
@@ -11787,6 +11798,80 @@ describe('App session callbacks', () => {
     expect(mockStore.dispatch).not.toHaveBeenCalledWith([
       expect.objectContaining({ source: 'recap' }),
     ]);
+  });
+
+  it('waits for the host and capability refresh before loading the resolved workspace', async () => {
+    const mount = deferred<{ workspaceCwd: string }>();
+    const capabilities = deferred<typeof mockWorkspace.capabilities>();
+    const onBeforeLoadSession = vi.fn(() => mount.promise);
+    mockWorkspace.refreshCapabilities.mockReturnValueOnce(capabilities.promise);
+    renderApp({ onBeforeLoadSession });
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent('qwen:open-session', {
+          detail: { sessionId: 'historical', workspaceCwd: '/work/evicted' },
+        }),
+      );
+    });
+    expect(onBeforeLoadSession).toHaveBeenCalledWith(
+      'historical',
+      '/work/evicted',
+    );
+    expect(mockWorkspace.refreshCapabilities).not.toHaveBeenCalled();
+    expect(mockSessionActions.loadSession).not.toHaveBeenCalled();
+
+    await act(async () => mount.resolve({ workspaceCwd: '/work/remounted' }));
+    expect(mockWorkspace.refreshCapabilities).toHaveBeenCalledOnce();
+    expect(mockSessionActions.loadSession).not.toHaveBeenCalled();
+
+    await act(async () => capabilities.resolve(mockWorkspace.capabilities));
+    expect(mockSessionActions.loadSession).toHaveBeenCalledExactlyOnceWith(
+      'historical',
+      { workspaceCwd: '/work/remounted' },
+    );
+  });
+
+  it('aborts the load and reports errors from the host hook', async () => {
+    const onBeforeLoadSession = vi
+      .fn()
+      .mockRejectedValue(new Error('Mount refused'));
+    const onToast = vi.fn();
+    renderApp({ onBeforeLoadSession, onToast });
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent('qwen:open-session', { detail: 'historical' }),
+      );
+    });
+    expect(onBeforeLoadSession).toHaveBeenCalledWith('historical', undefined);
+    expect(mockSessionActions.loadSession).not.toHaveBeenCalled();
+    expect(mockWorkspace.refreshCapabilities).not.toHaveBeenCalled();
+    expect(onToast).toHaveBeenCalledWith('error', 'Mount refused');
+  });
+
+  it('ignores a pending host hook when a newer session open supersedes it', async () => {
+    const mount = deferred<{ workspaceCwd: string }>();
+    const onBeforeLoadSession = vi.fn().mockReturnValueOnce(mount.promise);
+    renderApp({ onBeforeLoadSession });
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent('qwen:open-session', { detail: 'older' }),
+      );
+      window.dispatchEvent(
+        new CustomEvent('qwen:open-session', {
+          detail: { sessionId: 'newer', workspaceCwd: '/workspace' },
+        }),
+      );
+    });
+    await act(async () => mount.resolve({ workspaceCwd: '/work/obsolete' }));
+
+    expect(mockWorkspace.refreshCapabilities).not.toHaveBeenCalled();
+    expect(mockSessionActions.loadSession).toHaveBeenCalledExactlyOnceWith(
+      'newer',
+      { workspaceCwd: '/workspace' },
+    );
   });
 
   it('discards an automatic recap after switching to an existing session', async () => {

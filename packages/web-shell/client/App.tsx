@@ -926,6 +926,8 @@ export interface WebShellSidebarOptions {
    * false (shown).
    */
   hidePrimaryWorkspaceHeader?: boolean;
+  /** Show all registered project workspaces, even when the tab is locked. */
+  showAllWorkspaces?: boolean;
   /** Whether to hide the Tasks / Channels source tabs above the session list. Defaults to false (shown). */
   hideSessionSourceTabs?: boolean;
   /** Customize which action buttons appear on session rows. */
@@ -973,7 +975,25 @@ export type WebShellSlashCommandHandler = (
   command: WebShellSlashCommand,
 ) => boolean | void;
 
+export interface WebShellExternalSession {
+  sessionId: string;
+  title?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  workspaceCwd?: string;
+}
+
 export interface WebShellProps {
+  /** Host history to include in the unified workspace sidebar. */
+  externalSessions?: readonly WebShellExternalSession[];
+  /** Prepare or mount the workspace before opening a session. */
+  onBeforeLoadSession?: (
+    sessionId: string,
+    workspaceCwd?: string,
+  ) =>
+    | Promise<{ workspaceCwd?: string } | void>
+    | { workspaceCwd?: string }
+    | void;
   /** Called whenever the attached daemon session or workspace changes. */
   onSessionIdChange?: (
     sessionId: string | undefined,
@@ -1288,6 +1308,7 @@ function resolveSidebarOptions(sidebar: WebShellProps['sidebar']): {
   primaryNav?: WebShellSidebarPrimaryNavOptions;
   hideProjectHeader?: boolean;
   hidePrimaryWorkspaceHeader?: boolean;
+  showAllWorkspaces?: boolean;
   hideSessionSourceTabs?: boolean;
   sessionActions?: WebShellSidebarSessionActionsOptions;
   footer?: false | WebShellSidebarFooterOptions;
@@ -1307,6 +1328,7 @@ function resolveSidebarOptions(sidebar: WebShellProps['sidebar']): {
     primaryNav: sidebar.primaryNav,
     hideProjectHeader: sidebar.hideProjectHeader,
     hidePrimaryWorkspaceHeader: sidebar.hidePrimaryWorkspaceHeader,
+    showAllWorkspaces: sidebar.showAllWorkspaces,
     hideSessionSourceTabs: sidebar.hideSessionSourceTabs,
     sessionActions: sidebar.sessionActions,
     footer: sidebar.footer,
@@ -1999,6 +2021,8 @@ export function App({
   newSessionSuggestionEnabled,
   sessionGroupOverride,
   visibleSessionIds,
+  externalSessions,
+  onBeforeLoadSession,
   builtinAtProviders,
   atProviders,
   composerTagIcons,
@@ -2401,6 +2425,8 @@ export function App({
   const composerWorkspaces = composerWorkspacesRef.current;
   const workspacesRef = useRef(ordinaryWorkspaces);
   workspacesRef.current = ordinaryWorkspaces;
+  const lockedWorkspaceCwdRef = useRef(lockedWorkspaceCwd);
+  lockedWorkspaceCwdRef.current = lockedWorkspaceCwd;
   const visibleWorkspaces = useMemo(
     () =>
       lockedWorkspaceCwd
@@ -6080,19 +6106,18 @@ export function App({
           : undefined;
       const modeId =
         currentModeRef.current || connectionRef.current.currentMode;
-      const primaryWorkspaceCwd = ordinaryWorkspaces.find(
+      const primaryWorkspaceCwd = workspacesRef.current.find(
         (entry) => entry.primary,
       )?.cwd;
       const requestedWorkspaceCwd = selectedWorkspaceCwdRef.current;
       const acceptedWorkspaceCwd = requestedWorkspaceCwd
-        ? ordinaryWorkspaces.find(
+        ? workspacesRef.current.find(
             (entry) =>
               entry.cwd === requestedWorkspaceCwd && entry.trusted === true,
           )?.cwd
         : undefined;
       const targetWorkspaceCwd =
-        ordinaryWorkspaces.find((entry) => entry.cwd === lockedWorkspaceCwd)
-          ?.cwd ??
+        lockedWorkspaceCwdRef.current ??
         acceptedWorkspaceCwd ??
         primaryWorkspaceCwd;
       const catalogWorkspaceCwd =
@@ -6168,12 +6193,10 @@ export function App({
     void promise.then(clearPreparation, clearPreparation);
     return promise;
   }, [
-    lockedWorkspaceCwd,
     sessionActions,
     sessionCatalogController,
     setPendingReasoningIntent,
     workspace.workspaceCwd,
-    ordinaryWorkspaces,
   ]);
   const onSubmitBeforeRef = useRef(onSubmitBefore);
   onSubmitBeforeRef.current = onSubmitBefore;
@@ -6186,12 +6209,11 @@ export function App({
       return connectionRef.current.workspaceCwd;
     }
     return (
-      workspacesRef.current.find((entry) => entry.cwd === lockedWorkspaceCwd)
-        ?.cwd ??
+      lockedWorkspaceCwdRef.current ??
       selectedWorkspaceCwdRef.current ??
       workspacesRef.current.find((entry) => entry.primary)?.cwd
     );
-  }, [lockedWorkspaceCwd]);
+  }, []);
   const retryOwnerIsCurrent = useCallback(
     (owner: CancelledRetryOwner) =>
       retryOwnerMatchesCurrent(
@@ -8550,7 +8572,7 @@ export function App({
        */
       opts?: { keepView?: boolean },
     ) => {
-      const targetWorkspaceCwd = lockedWorkspaceCwd ?? workspaceCwd;
+      const targetWorkspaceCwd = lockedWorkspaceCwdRef.current ?? workspaceCwd;
       composerSourceVersionRef.current += 1;
       selectedWorkspaceCwdRef.current = targetWorkspaceCwd;
       setSelectedWorkspaceCwd(targetWorkspaceCwd);
@@ -8591,7 +8613,6 @@ export function App({
     [
       closeMobileDrawer,
       closePanel,
-      lockedWorkspaceCwd,
       reportError,
       reloadLoadedSkills,
       scheduleComposerFocus,
@@ -9024,18 +9045,54 @@ export function App({
       // Settings/Status panel (no-op when the panel is closed).
       closePanel();
       try {
-        await sessionActions.loadSession(sessionId, { workspaceCwd });
+        let resolvedWorkspaceCwd = workspaceCwd;
+        if (onBeforeLoadSession) {
+          const prepared = await onBeforeLoadSession(sessionId, workspaceCwd);
+          if (
+            sessionOpenInvocationRef.current !== invocation ||
+            !appMountedRef.current
+          )
+            return;
+          if (prepared?.workspaceCwd?.trim()) {
+            resolvedWorkspaceCwd = prepared.workspaceCwd;
+          }
+        }
+        if (
+          resolvedWorkspaceCwd &&
+          !workspacesRef.current.some(
+            (entry) => entry.cwd === resolvedWorkspaceCwd,
+          )
+        ) {
+          await refreshWorkspaceCapabilities?.().catch(() => undefined);
+          if (
+            sessionOpenInvocationRef.current !== invocation ||
+            !appMountedRef.current
+          )
+            return;
+        }
+        await sessionActions.loadSession(sessionId, {
+          workspaceCwd: resolvedWorkspaceCwd,
+        });
         if (sessionOpenInvocationRef.current === invocation) {
           composerSourceVersionRef.current += 1;
         }
       } catch (error) {
-        if (sessionOpenInvocationRef.current === invocation) {
-          setSidebarSwitchingSessionId(null);
-        }
+        if (
+          sessionOpenInvocationRef.current !== invocation ||
+          !appMountedRef.current
+        )
+          return;
+        setSidebarSwitchingSessionId(null);
         throw error;
       }
     },
-    [closeMobileDrawer, closePanel, sessionActions],
+    [
+      closeMobileDrawer,
+      closePanel,
+      onBeforeLoadSession,
+      refreshWorkspaceCapabilities,
+      sessionActions,
+    ],
   );
 
   // Clicking a card in the Session Overview panel switches the current window
@@ -12497,6 +12554,8 @@ export function App({
                   hidePrimaryWorkspaceHeader={
                     sidebarOptions.hidePrimaryWorkspaceHeader
                   }
+                  showAllWorkspaces={sidebarOptions.showAllWorkspaces}
+                  externalSessions={externalSessions}
                   hideSessionSourceTabs={sidebarOptions.hideSessionSourceTabs}
                   sessionActions={sidebarOptions.sessionActions}
                   footer={sidebarOptions.footer}
@@ -13707,9 +13766,7 @@ export function App({
                           }
                           workspaceSelectionDisabled={false}
                           atWorkspaceCwd={
-                            ordinaryWorkspaces.find(
-                              (entry) => entry.cwd === lockedWorkspaceCwd,
-                            )?.cwd ??
+                            lockedWorkspaceCwd ??
                             (connection.sessionId
                               ? isKnownLiveWorkspaceCwd(
                                   connection.workspaceCwd,
