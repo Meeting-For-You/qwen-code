@@ -413,6 +413,8 @@ interface WebShellSidebarProps {
   footer?: false | WebShellSidebarFooterOptions;
   /** Host-supplied session grouping; see `WebShellProps.sessionGroupOverride`. */
   sessionGroupOverride?: SessionGroupOverride;
+  /** Host-supplied allowlist of visible sessionIds; see `WebShellProps.visibleSessionIds`. */
+  visibleSessionIds?: ReadonlySet<string>;
 }
 
 function cx(...classes: Array<string | false | undefined>): string {
@@ -866,6 +868,7 @@ export function WebShellSidebar({
   sessionActions: sessionActionsOptions,
   footer,
   sessionGroupOverride,
+  visibleSessionIds,
 }: WebShellSidebarProps) {
   const { t } = useI18n();
   const connection = useConnection();
@@ -1643,12 +1646,28 @@ export function WebShellSidebar({
       return next;
     });
   }, [getIdentityForSession, optimisticPins, pinCatalogPages]);
+  const effectiveVisibleSessionIds = useMemo(() => {
+    if (!visibleSessionIds) return undefined;
+    if (!currentSessionId || visibleSessionIds.has(currentSessionId)) {
+      return visibleSessionIds;
+    }
+    const next = new Set(visibleSessionIds);
+    next.add(currentSessionId);
+    return next;
+  }, [currentSessionId, visibleSessionIds]);
+
   const pinnedSessions = useMemo(() => {
     const byId = new Map<string, DaemonSessionSummary>();
     const addCandidate = (
       session: DaemonSessionSummary,
       options: { requirePinned: boolean },
     ): void => {
+      if (
+        effectiveVisibleSessionIds &&
+        !effectiveVisibleSessionIds.has(session.sessionId)
+      ) {
+        return;
+      }
       if (!matchesSessionSource(session, selectedSessionSource)) return;
       // Rows fetched through the pinned filter stay unless an optimistic
       // unpin flips them; rows merged from other pages must be pinned.
@@ -1676,6 +1695,7 @@ export function WebShellSidebar({
     return [...byId.values()].sort(comparePinnedSectionSessions);
   }, [
     applyOptimisticPin,
+    effectiveVisibleSessionIds,
     getIdentityForSession,
     includePrimaryWorkspaceSessions,
     optimisticPins,
@@ -3546,8 +3566,11 @@ export function WebShellSidebar({
     const query = searchQuery.trim().toLowerCase();
     const sourceScopedSessions = sessions
       .map(applyOptimisticPin)
-      .filter((session) =>
-        matchesSessionSource(session, selectedSessionSource),
+      .filter(
+        (session) =>
+          (!effectiveVisibleSessionIds ||
+            effectiveVisibleSessionIds.has(session.sessionId)) &&
+          matchesSessionSource(session, selectedSessionSource),
       );
     const unpinnedSessions =
       selectedSessionSource === 'channel'
@@ -3579,6 +3602,7 @@ export function WebShellSidebar({
     );
   }, [
     applyOptimisticPin,
+    effectiveVisibleSessionIds,
     organizationEnabled,
     searchQuery,
     selectedSessionSource,
@@ -5290,6 +5314,7 @@ export function WebShellSidebar({
                 sourceType={sourceMetadataEnabled ? 'default' : undefined}
                 channelGroupingEnabled={false}
                 sessionGroupOverride={sessionGroupOverride}
+                visibleSessionIds={effectiveVisibleSessionIds}
                 ungroupedLabel={t('sidebar.groupUngrouped')}
                 excludePinned={selectedSessionSource !== 'channel'}
                 mapSession={applyOptimisticPin}
@@ -5409,6 +5434,7 @@ export function WebShellSidebar({
                           sourceType={selectedSessionSource}
                           channelGroupingEnabled={channelGroupingEnabled}
                           sessionGroupOverride={sessionGroupOverride}
+                          visibleSessionIds={effectiveVisibleSessionIds}
                           ungroupedLabel={t('sidebar.groupUngrouped')}
                           onRenameGroup={
                             canOrganizeWorkspace(ws.cwd)
