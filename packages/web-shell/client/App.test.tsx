@@ -20674,11 +20674,70 @@ describe('App prompt send failure retry', () => {
     await flush();
 
     expect(mockSessionActions.sendPrompt).not.toHaveBeenCalled();
-    expect(editorCommit).not.toHaveBeenCalled();
+    expect(editorCommit).toHaveBeenCalledOnce();
     expect(
       document.querySelector('[data-testid="prompt-admission-unknown"]'),
     ).toBeNull();
     expect(testState.latestChatEditorProps?.disabled).toBe(false);
+    expect(testState.latestMessageListProps?.messages).toEqual([]);
+  });
+
+  it('optimistically renders the first user message in LiveMessageList while creating a lazy session', async () => {
+    mockConnection.sessionId = undefined;
+    const createGate = deferred<{ sessionId: string }>();
+    const onSessionCreatedGate = deferred<void>();
+    mockSessionActions.createSession.mockImplementationOnce(
+      () => createGate.promise,
+    );
+    const onSessionCreated = vi.fn(() => onSessionCreatedGate.promise);
+    const { rerender } = renderApp({ onSessionCreated });
+    await flush();
+
+    act(() => {
+      testState.latestChatEditorProps?.onSubmit(
+        'first message',
+        undefined,
+        undefined,
+        editorCommit,
+      );
+    });
+
+    // Immediately visible in LiveMessageList before createSession resolves
+    expect(editorCommit).toHaveBeenCalledOnce();
+    expect(testState.latestMessageListProps?.messages).toEqual([
+      expect.objectContaining({
+        role: 'user',
+        content: 'first message',
+      }),
+    ]);
+    expect(testState.latestMessageListProps?.isResponding).toBe(true);
+    expect(testState.latestMessageListProps?.welcomeHeader).toBeUndefined();
+
+    // Still visible while onSessionCreated is in flight
+    await act(async () => {
+      mockConnection.sessionId = 'session-created';
+      createGate.resolve({ sessionId: 'session-created' });
+      await Promise.resolve();
+      await Promise.resolve();
+      rerender({ onSessionCreated });
+    });
+    expect(onSessionCreated).toHaveBeenCalledWith('session-created');
+    expect(testState.latestMessageListProps?.messages).toEqual([
+      expect.objectContaining({
+        role: 'user',
+        content: 'first message',
+      }),
+    ]);
+
+    // Finish onSessionCreated and hand off to sendPrompt
+    await act(async () => {
+      onSessionCreatedGate.resolve();
+      await flush();
+    });
+    expect(mockSessionActions.sendPrompt).toHaveBeenCalledWith(
+      'first message',
+      expect.any(Object),
+    );
   });
 
   it('keeps an unknown lazy-session admission scoped to its allocated session', async () => {

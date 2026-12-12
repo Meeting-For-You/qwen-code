@@ -826,6 +826,7 @@ type LiveMessageListProps = Omit<
   baselineBlocks: readonly DaemonTranscriptBlock[];
   baselineSummary?: DaemonTranscriptBlockChangeSummary;
   baselineMessages: Message[];
+  pendingBootstrapMessage?: Message | null;
   recapMessage: LocalAnchoredMessage | null;
   messagesRef: { current: Message[] };
   onTranscriptChange?: (blocks: readonly DaemonTranscriptBlock[]) => void;
@@ -838,6 +839,7 @@ const LiveMessageList = memo(
       baselineBlocks,
       baselineSummary,
       baselineMessages,
+      pendingBootstrapMessage,
       recapMessage,
       messagesRef,
       onTranscriptChange,
@@ -869,10 +871,13 @@ const LiveMessageList = memo(
         t,
       ],
     );
-    const displayMessages = useMemo(
-      () => buildDisplayMessages(messages, recapMessage),
-      [messages, recapMessage],
-    );
+    const displayMessages = useMemo(() => {
+      const built = buildDisplayMessages(messages, recapMessage);
+      if (built.length === 0 && pendingBootstrapMessage) {
+        return [pendingBootstrapMessage];
+      }
+      return built;
+    }, [messages, pendingBootstrapMessage, recapMessage]);
     useLayoutEffect(() => {
       messagesRef.current = messages;
     }, [messages, messagesRef]);
@@ -2818,6 +2823,11 @@ export function App({
   const lastNotifiedWorkspaceCwdRef = useRef<string | undefined>(undefined);
   const [pendingBootstrapMessage, setPendingBootstrapMessage] =
     useState<Message | null>(null);
+  useEffect(() => {
+    if (pendingBootstrapMessage && messages.length > 0) {
+      setPendingBootstrapMessage(null);
+    }
+  }, [messages.length, pendingBootstrapMessage]);
   const displayMessages = useMemo(() => {
     const built = buildDisplayMessages(messages, recapMessage);
     if (built.length === 0 && pendingBootstrapMessage) {
@@ -6352,6 +6362,7 @@ export function App({
         !connectionRef.current.sessionId &&
         opts?.optimisticUserMessage !== false &&
         !preparedPrompt.trimStart().startsWith('/');
+      let clearedComposerForBootstrap = false;
       if (shouldOptimisticallyShowBootstrap) {
         setPendingBootstrapMessage({
           id: 'optimistic-bootstrap-prompt',
@@ -6381,6 +6392,10 @@ export function App({
               }
             : {}),
         });
+        if (!hasAsyncPreflight && opts?.commitComposerAccepted) {
+          opts.commitComposerAccepted();
+          clearedComposerForBootstrap = true;
+        }
       }
       const existingSessionWorkspaceCwd = getComposerWorkspaceCwd();
       let allocatedSessionId: string | undefined;
@@ -6462,10 +6477,12 @@ export function App({
       finishPreparing();
       if (opts?.ownerRef) opts.ownerRef.current = sessionOwnerGuard.capture();
       clearFollowup();
-      if (opts?.commitComposerAccepted) {
-        opts.commitComposerAccepted();
-      } else if (opts?.clearComposerOnPromptStart) {
-        editorRef.current?.clear();
+      if (!clearedComposerForBootstrap) {
+        if (opts?.commitComposerAccepted) {
+          opts.commitComposerAccepted();
+        } else if (opts?.clearComposerOnPromptStart) {
+          editorRef.current?.clear();
+        }
       }
       let admissionStarted = false;
       let admitted = false;
@@ -6517,9 +6534,6 @@ export function App({
           options?: SendPromptOptionsWithRetry,
         ) => ReturnType<typeof sessionActions.sendPrompt>
       )(preparedPrompt, promptOptions);
-      if (shouldOptimisticallyShowBootstrap) {
-        setPendingBootstrapMessage(null);
-      }
       if (
         sessionIdAfterEnsure &&
         opts?.optimisticUserMessage !== false &&
@@ -6541,6 +6555,9 @@ export function App({
       try {
         return await resultPromise;
       } catch (error) {
+        if (shouldOptimisticallyShowBootstrap && appMountedRef.current) {
+          setPendingBootstrapMessage(null);
+        }
         if (
           admissionStarted &&
           !admitted &&
@@ -6550,6 +6567,10 @@ export function App({
           sessionCatalogController.promptAdmissionUncertain(promptWorkspaceCwd);
         }
         throw error;
+      } finally {
+        if (shouldOptimisticallyShowBootstrap && appMountedRef.current) {
+          setPendingBootstrapMessage(null);
+        }
       }
     },
     [
@@ -13178,6 +13199,7 @@ export function App({
                                 baselineBlocks={blocks}
                                 baselineSummary={blockChangeSummary}
                                 baselineMessages={messages}
+                                pendingBootstrapMessage={pendingBootstrapMessage}
                                 recapMessage={recapMessage}
                                 messagesRef={messagesRef}
                                 onTranscriptChange={onTranscriptChange}
@@ -13187,7 +13209,11 @@ export function App({
                                 }
                                 pendingApproval={pendingToolApproval}
                                 onShowContextDetail={handleShowContextDetail}
-                                loadingTranscript={connection.loadingTranscript}
+                                loadingTranscript={
+                                  pendingBootstrapMessage
+                                    ? false
+                                    : connection.loadingTranscript
+                                }
                                 catchingUp={connection.catchingUp}
                                 hasOlderHistory={transcriptHistory.hasMore}
                                 loadingOlderHistory={transcriptHistory.loading}
@@ -13215,7 +13241,8 @@ export function App({
                                   suppressFailedPromptRetryStreaming
                                     ? undefined
                                     : (failedPromptRetry?.startedAt ??
-                                      activeTurnStartedAt)
+                                      activeTurnStartedAt ??
+                                      pendingBootstrapMessage?.timestamp)
                                 }
                                 workspaceCwd={connection.workspaceCwd || ''}
                                 hideSessionTimeline={
