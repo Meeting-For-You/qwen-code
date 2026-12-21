@@ -1736,10 +1736,12 @@ export const ChatEditor = memo(
       switch (upload.status) {
         case 'pending':
           return t('composer.upload.pending');
-        case 'uploading':
-          return `${t('composer.upload.uploading')} ${Math.round(
-            upload.progress * 100,
-          )}%`;
+        case 'uploading': {
+          const pct = Math.round(upload.progress * 100);
+          return pct >= 100
+            ? t('composer.upload.saving')
+            : `${t('composer.upload.uploading')} ${pct}%`;
+        }
         case 'done':
           return upload.resultPath !== undefined &&
             upload.resultPath !== upload.targetPath

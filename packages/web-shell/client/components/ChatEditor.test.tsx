@@ -2015,9 +2015,7 @@ describe('ChatEditor file upload gating', () => {
     expect(openPicker).toHaveBeenCalledTimes(1);
 
     const hidden = renderChatEditor({ visibleToolbarActions: ['model'] });
-    expect(
-      hidden.querySelector('[data-web-shell-upload-button]'),
-    ).toBeNull();
+    expect(hidden.querySelector('[data-web-shell-upload-button]')).toBeNull();
   });
 
   it('supports an explicitly enabled legacy single-workspace daemon', () => {
@@ -2033,9 +2031,7 @@ describe('ChatEditor file upload gating', () => {
       visibleToolbarActions: ['files'],
     });
 
-    expect(
-      shown.querySelector('[data-web-shell-upload-input]'),
-    ).not.toBeNull();
+    expect(shown.querySelector('[data-web-shell-upload-input]')).not.toBeNull();
     expect(
       shown.querySelector('[data-web-shell-upload-button]'),
     ).not.toBeNull();
@@ -2884,6 +2880,55 @@ describe('ChatEditor file upload gating', () => {
       });
     });
     expect(composerCoreState.workspaceUploadBusy).toBe(false);
+  });
+
+  it('shows saving status once upload transfer reaches 100% before daemon responds', async () => {
+    const workspace = makeWorkspace(['workspace_file_upload']);
+    let onProgress:
+      | ((event: { loaded: number; total: number }) => void)
+      | undefined;
+    let resolveUpload!: (
+      value: Awaited<ReturnType<typeof workspace.client.uploadWorkspaceFile>>,
+    ) => void;
+    workspace.client.uploadWorkspaceFile.mockImplementation((req) => {
+      onProgress = req.onProgress;
+      return new Promise((resolve) => {
+        resolveUpload = resolve;
+      });
+    });
+    uploadWorkspaceState.current = workspace;
+    const container = renderChatEditor({});
+    const editor = container.querySelector('[data-web-shell-composer-editor]')!;
+
+    dispatchDrag(editor, 'drop', ['Files'], [new File(['abc'], 'notes.txt')]);
+    chooseDropAction('upload');
+    await act(async () => {});
+
+    const strip = () =>
+      container.querySelector('[data-web-shell-upload-strip]')?.textContent ??
+      '';
+    expect(strip()).toContain('0%');
+
+    await act(async () => {
+      onProgress?.({ loaded: 50, total: 100 });
+    });
+    expect(strip()).toContain('50%');
+
+    await act(async () => {
+      onProgress?.({ loaded: 100, total: 100 });
+    });
+    expect(strip()).not.toContain('100%');
+    expect(strip()).toContain('Saving…');
+
+    await act(async () => {
+      resolveUpload({
+        kind: 'file_upload',
+        path: 'notes.txt',
+        sizeBytes: 3,
+        hash: `sha256:${'a'.repeat(64)}`,
+      });
+    });
+    expect(strip()).toContain('Uploaded');
   });
 
   it('cancels an in-flight upload when the session switches', async () => {
