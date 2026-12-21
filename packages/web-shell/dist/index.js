@@ -2631,6 +2631,7 @@ const i7 = ["en", "zh-CN"], dS = {
   "at.files.upload.description": "Upload a file into this folder",
   "composer.upload.pending": "Waiting",
   "composer.upload.uploading": "Uploading",
+  "composer.upload.saving": "Saving…",
   "composer.upload.done": "Uploaded",
   "composer.upload.error": "Failed",
   "composer.upload.error.noDaemon": "No daemon connection",
@@ -5327,6 +5328,7 @@ const i7 = ["en", "zh-CN"], dS = {
   "at.files.upload.description": "上传文件到此文件夹",
   "composer.upload.pending": "等待中",
   "composer.upload.uploading": "上传中",
+  "composer.upload.saving": "保存中…",
   "composer.upload.done": "已上传",
   "composer.upload.error": "失败",
   "composer.upload.error.noDaemon": "未连接 Daemon",
@@ -9660,7 +9662,7 @@ function tO({
     null
   ), ae = C(
     null
-  ), Pe = C(0), $e = C(0), Ce = C(0), ke = C(!0), Ee = C(null), Xe = C(null), mt = C(null), Ve = C(null), hn = C(null), dn = C(null), vt = C(null), qe = C(null), Ie = C(0), Ge = C(0), Je = C(null), it = C(null), yt = ge(
+  ), Pe = C(0), $e = C(0), Ce = C(0), ke = C(!0), Ee = C(null), Xe = C(null), pt = C(null), Ve = C(null), hn = C(null), dn = C(null), vt = C(null), qe = C(null), Ie = C(0), Ge = C(0), Je = C(null), it = C(null), yt = ge(
     () => `${e.columnCount}\0${e.headers.map((ye) => ye.text).join("\0")}`,
     [e.columnCount, e.headers]
   ), St = C(yt), kn = R(() => {
@@ -9929,7 +9931,7 @@ function tO({
   ), ct = ge(
     () => new Set(yS(m, Kn)),
     [m, Kn]
-  ), pt = (ye, Ke) => {
+  ), mt = (ye, Ke) => {
     if (!jn) return !1;
     const { minRow: rt, maxRow: Bt } = jn;
     return ye >= rt && ye <= Bt && ct.has(Ke);
@@ -9948,7 +9950,7 @@ function tO({
       oe(null);
       return;
     }
-    const ye = Ee.current, Ke = mt.current;
+    const ye = Ee.current, Ke = pt.current;
     if (!ye || !Ke) return;
     const rt = () => {
       const cn = ye.getBoundingClientRect(), An = Ke.getBoundingClientRect();
@@ -10326,7 +10328,7 @@ function tO({
                     return /* @__PURE__ */ d(
                       "th",
                       {
-                        ref: To ? mt : void 0,
+                        ref: To ? pt : void 0,
                         className: `${en.headerCell} ${To ? en.frozenHeaderCell : ""} ${ts ? en.activeHeaderCell : ""}`,
                         "aria-sort": Do,
                         onContextMenu: (Et) => Wt(Et, ye),
@@ -10447,7 +10449,7 @@ function tO({
                         return /* @__PURE__ */ o(
                           "td",
                           {
-                            className: `${en.cell} ${pt(Ke, cn) ? en.selectedCell : ""} ${Do ? en.frozenCell : ""}`,
+                            className: `${en.cell} ${mt(Ke, cn) ? en.selectedCell : ""} ${Do ? en.frozenCell : ""}`,
                             style: Zs,
                             "data-row-index": Ke,
                             "data-column-index": cn,
@@ -11844,8 +11846,8 @@ const rF = (e, t, n, s, r, i, a) => {
       let Ce = 0, ke = 0, Ee = 0;
       if (Q ? ke = _e[ae] + _0 : ke = _e[ae] + Fk, P === Pe) {
         Ce = ve[ae] + wg;
-        let mt = ne[ae];
-        Ee = ce[ae] + 1, mt === Dm ? Ee = 1 : Ee > 1 && (mt = pu(mt, pu(_5, g[$e - Ee + 1]))), Ce + mt < ke ? (Ce += ne[ae], Ee = 0) : Ce += mt;
+        let pt = ne[ae];
+        Ee = ce[ae] + 1, pt === Dm ? Ee = 1 : Ee > 1 && (pt = pu(pt, pu(_5, g[$e - Ee + 1]))), Ce + pt < ke ? (Ce += ne[ae], Ee = 0) : Ce += pt;
       }
       le[ae] = Ee, Q = Ce < ke;
       const Xe = pu(pu(Ce, ke), 0);
@@ -13197,24 +13199,24 @@ function eq({
       }), { resources: [] })).then((Ee) => {
         if (ve.signal.aborted || w.current !== _e)
           return;
-        const Xe = Ee.resources.map((mt) => {
-          const Ve = Jo(mt.title ?? "") ?? Jo(mt.name ?? "") ?? Rd(mt.uri);
+        const Xe = Ee.resources.map((pt) => {
+          const Ve = Jo(pt.title ?? "") ?? Jo(pt.name ?? "") ?? Rd(pt.uri);
           return {
-            id: `mcp-resource:${V}:${mt.uri}`,
+            id: `mcp-resource:${V}:${pt.uri}`,
             label: Ve,
-            description: Jo(mt.description ?? "") ?? Jo(mt.mimeType ?? ""),
-            detail: Rd(mt.uri),
-            insertText: GF(V, mt.uri),
+            description: Jo(pt.description ?? "") ?? Jo(pt.mimeType ?? ""),
+            detail: Rd(pt.uri),
+            insertText: GF(V, pt.uri),
             kind: "insert"
           };
-        }).filter((mt) => C0(
+        }).filter((pt) => C0(
           q,
-          mt.label,
-          mt.description,
-          mt.detail
-        )).sort((mt, Ve) => mt.label.localeCompare(Ve.label)).slice(0, Pm);
-        N((mt) => !mt || mt.level !== "items" ? mt : {
-          ...mt,
+          pt.label,
+          pt.description,
+          pt.detail
+        )).sort((pt, Ve) => pt.label.localeCompare(Ve.label)).slice(0, Pm);
+        N((pt) => !pt || pt.level !== "items" ? pt : {
+          ...pt,
           items: Xe,
           selectedIndex: 0,
           loading: !1
@@ -14738,7 +14740,7 @@ function Uq(e) {
     workspaceCwd: N,
     storageKey: V
   }), Ee = C(!1), Xe = C(() => {
-  }), mt = C(() => {
+  }), pt = C(() => {
   }), Ve = C({
     sessionId: x,
     promptHistoryStorageKey: Q,
@@ -14761,7 +14763,7 @@ function Uq(e) {
       $e.current,
       ae.current,
       X
-    ), Pe.current += 1, ae.current = X, _e(X), ke.current.storageKey === void 0 && (Ee.current = !0), !En.current && !pt.current && mt.current(), (pe = vt.current) == null || pe.call(vt, X);
+    ), Pe.current += 1, ae.current = X, _e(X), ke.current.storageKey === void 0 && (Ee.current = !0), !En.current && !mt.current && pt.current(), (pe = vt.current) == null || pe.call(vt, X);
   }, []);
   G(() => {
     var X;
@@ -14906,8 +14908,8 @@ function Uq(e) {
   const Ue = R(() => {
     var X, pe, ze;
     (X = Oe.current) != null && X.isVisible && ((pe = Ct.current) == null || pe.call(Ct)), xe((nt) => !nt), (ze = ne.current) == null || ze.focus();
-  }, []), [ut, Wt] = S(!1), [Qn, Ms] = S(""), [Ks, Qt] = S([]), [jn, ct] = S(0), pt = C(ut);
-  pt.current = ut;
+  }, []), [ut, Wt] = S(!1), [Qn, Ms] = S(""), [Ks, Qt] = S([]), [jn, ct] = S(0), mt = C(ut);
+  mt.current = ut;
   const Sn = C(null), Rn = C(null), js = C(""), [io, Ds] = S([]), Yt = C([]), [wn, Xt] = S([]), sn = C([]), [Is, Mt] = S(0), [Xn, _s] = S(!1), de = C(0), _n = C(
     b2(0)
   ), Ln = R(() => {
@@ -14940,8 +14942,8 @@ function Uq(e) {
       return pe.pendingBatches += 1, Mt(pe.pendingBatches), pe.tail = pe.tail.then(async () => {
         if (_n.current !== pe) return;
         const ze = {
-          onReaderCreated: (lt) => pe.activeReaders.add(lt),
-          onReaderSettled: (lt) => pe.activeReaders.delete(lt)
+          onReaderCreated: (at) => pe.activeReaders.add(at),
+          onReaderSettled: (at) => pe.activeReaders.delete(at)
         }, nt = await wq(
           X.imageCandidates,
           {
@@ -14955,18 +14957,18 @@ function Uq(e) {
         });
         if (_n.current !== pe) return;
         if (nt.accepted.length > 0) {
-          const lt = [...Yt.current, ...nt.accepted];
-          Yt.current = lt, Ds(lt);
+          const at = [...Yt.current, ...nt.accepted];
+          Yt.current = at, Ds(at);
         }
         if (qt.accepted.length > 0) {
-          const lt = new Set(
+          const at = new Set(
             sn.current.map((ns) => ns.name)
           ), Ot = qt.accepted.map((ns) => {
             const ds = o2(
               A0(ns.name),
-              lt
+              at
             );
-            return lt.add(ds), { ...ns, name: ds };
+            return at.add(ds), { ...ns, name: ds };
           }), Tn = [...sn.current, ...Ot];
           sn.current = Tn, Xt(Tn);
         }
@@ -14975,11 +14977,11 @@ function Uq(e) {
           ...nt.rejected,
           ...qt.rejected
         ], xn = Pt.filter(
-          ({ reason: lt }) => lt !== "read-failed" && lt !== "too-large"
+          ({ reason: at }) => at !== "read-failed" && at !== "too-large"
         ).length, Vn = Pt.filter(
-          ({ reason: lt }) => lt === "too-large"
+          ({ reason: at }) => at === "too-large"
         ).length, be = Pt.filter(
-          ({ reason: lt }) => lt === "read-failed"
+          ({ reason: at }) => at === "read-failed"
         ).length;
         xn > 0 && es(
           "warning",
@@ -15144,7 +15146,7 @@ function Uq(e) {
     const nt = () => {
       X !== void 0 && (window.clearTimeout(X), X = void 0);
     }, qt = () => {
-      if (En.current || pt.current)
+      if (En.current || mt.current)
         return !1;
       const Ot = ne.current, Tn = Ot ? Ot.state.doc.toString() : ae.current;
       return eg(ke.current.storageKey, Tn), !0;
@@ -15163,13 +15165,13 @@ function Uq(e) {
         f2
       ));
     };
-    Xe.current = Pt, mt.current = Vn;
+    Xe.current = Pt, pt.current = Vn;
     const be = () => {
       document.visibilityState === "hidden" && Pt();
-    }, lt = () => Pt();
-    return document.addEventListener("visibilitychange", be), window.addEventListener("pagehide", lt), () => {
-      window.removeEventListener("pagehide", lt), document.removeEventListener("visibilitychange", be), Pt(), Xe.current = () => {
-      }, mt.current = () => {
+    }, at = () => Pt();
+    return document.addEventListener("visibilitychange", be), window.addEventListener("pagehide", at), () => {
+      window.removeEventListener("pagehide", at), document.removeEventListener("visibilitychange", be), Pt(), Xe.current = () => {
+      }, pt.current = () => {
       };
     };
   }, []);
@@ -15218,7 +15220,7 @@ function Uq(e) {
         St.current,
         kn.current,
         Kn.current,
-        (lt) => pn.current(lt),
+        (at) => pn.current(at),
         mn.current ?? yg
       );
       if (!qt) {
@@ -15402,10 +15404,10 @@ function Uq(e) {
   const Xo = (X, pe, ze, nt = !1) => {
     if (Je.current || _n.current.pendingBatches > 0 || yt.current)
       return !0;
-    const qt = ze === void 0 && X ? Mq(X) : [], Pt = X ? X.state.doc.toString() : ae.current, xn = Oe.current, Vn = pe === void 0 && !nt && qt.length === 0 && (xn != null && xn.isVisible) ? bm(Pt, xn.suggestion) : null, be = pe ?? Vn ?? Pt, lt = be.length - be.trimStart().length, Ot = be.trim(), Tn = pe === void 0 && Vn === null ? qt.map((qn) => ({
+    const qt = ze === void 0 && X ? Mq(X) : [], Pt = X ? X.state.doc.toString() : ae.current, xn = Oe.current, Vn = pe === void 0 && !nt && qt.length === 0 && (xn != null && xn.isVisible) ? bm(Pt, xn.suggestion) : null, be = pe ?? Vn ?? Pt, at = be.length - be.trimStart().length, Ot = be.trim(), Tn = pe === void 0 && Vn === null ? qt.map((qn) => ({
       ...qn,
-      start: qn.start - lt,
-      end: qn.end - lt
+      start: qn.start - at,
+      end: qn.end - at
     })).filter((qn) => qn.end > 0).map((qn) => ({
       ...qn,
       start: Math.max(0, qn.start)
@@ -15519,7 +15521,7 @@ function Uq(e) {
         selection: { anchor: Zn.length },
         scrollIntoView: !0
       }), $t.focus(), (Bn = Rt.current) == null || Bn.call(Rt, Cn, { skipOnAccept: !0 }), !0);
-    }, lt = wT.of([
+    }, at = wT.of([
       {
         key: "Backspace",
         run: ($t) => {
@@ -15751,7 +15753,7 @@ function Uq(e) {
       doc: er,
       selection: { anchor: er.length },
       extensions: [
-        FL.highest(lt),
+        FL.highest(at),
         VL,
         qL(),
         wT.of([...zL, ...UL]),
@@ -15809,7 +15811,7 @@ function Uq(e) {
             Ce.current ? Ce.current = !1 : $e.current.length > 0 && ($e.current = $e.current.flatMap((Ws) => {
               const Pr = $t.changes.mapPos(Ws.start, 1), yi = $t.changes.mapPos(Ws.end, -1);
               return Fn.slice(Pr, yi) !== Ws.text ? [] : [{ ...Ws, start: Pr, end: yi }];
-            })), ke.current.storageKey === void 0 && (Ee.current = !0), !En.current && !pt.current && mt.current(), (On = vt.current) == null || On.call(vt, Fn);
+            })), ke.current.storageKey === void 0 && (Ee.current = !0), !En.current && !mt.current && pt.current(), (On = vt.current) == null || On.call(vt, Fn);
             const Zn = Oe.current, Bn = bm(
               Fn,
               Zn != null && Zn.isVisible ? Zn.suggestion : null
@@ -15847,7 +15849,7 @@ function Uq(e) {
       cr.dom.removeEventListener("blur", ei, !0), Xe.current(), cr.dispatch({ effects: il.of() }), cr.destroy(), ne.current = null, qt.disconnect(), pe.remove(), hn.current = null;
     };
   }, []), G(() => {
-    const X = ke.current, pe = ne.current, ze = X.sessionId !== x, nt = X.workspaceCwd !== N, qt = X.storageKey !== V, Pt = En.current, xn = pt.current;
+    const X = ke.current, pe = ne.current, ze = X.sessionId !== x, nt = X.workspaceCwd !== N, qt = X.storageKey !== V, Pt = En.current, xn = mt.current;
     if (!ze && !nt) return;
     Xs(), $e.current = [], vo.current.reset(), Rs.current.reset(), En.current = !1, Do(), js.current = "", Wt(!1), Ms(""), Qt([]), ct(0);
     const Vn = pe ? pe.state.doc.toString() : ae.current;
@@ -15856,10 +15858,10 @@ function Uq(e) {
       workspaceCwd: N,
       storageKey: V
     }, !qt || !pe && !le) return;
-    const be = Qw(V), lt = !Pt && !xn && X.sessionId === void 0 && x === void 0 && X.workspaceCwd === void 0 && X.storageKey === void 0 && N !== void 0 && (Ee.current || be === null);
+    const be = Qw(V), at = !Pt && !xn && X.sessionId === void 0 && x === void 0 && X.workspaceCwd === void 0 && X.storageKey === void 0 && N !== void 0 && (Ee.current || be === null);
     Ee.current = !1;
-    const Ot = lt ? Vn : be ?? "";
-    lt && eg(V, Vn), As([]), pe ? pe.dispatch({
+    const Ot = at ? Vn : be ?? "";
+    at && eg(V, Vn), As([]), pe ? pe.dispatch({
       changes: { from: 0, to: pe.state.doc.length, insert: Ot },
       effects: il.of(),
       selection: { anchor: Ot.length }
@@ -15926,9 +15928,9 @@ function Uq(e) {
     X && (b ? (eo(), un(), X.contentDOM.blur()) : Jf() || X.focus());
   }, [un, b, eo]), G(() => {
     const X = (pe) => {
-      var lt, Ot, Tn;
+      var at, Ot, Tn;
       if (Je.current || ut || b || pe.defaultPrevented) return;
-      const ze = pe.target, nt = (lt = q.current) == null ? void 0 : lt.contains(ze), qt = document.activeElement === document.body;
+      const ze = pe.target, nt = (at = q.current) == null ? void 0 : at.contains(ze), qt = document.activeElement === document.body;
       if (!nt && !qt) return;
       const Pt = ne.current, xn = Oe.current, Vn = bm(
         (Pt == null ? void 0 : Pt.state.doc.toString()) ?? "",
@@ -15995,7 +15997,7 @@ function Uq(e) {
     (pe = ne.current) == null || pe.focus();
   }, [le]), ua = R(
     (X, pe) => {
-      var lt;
+      var at;
       if (le) {
         if (X)
           if ((pe == null ? void 0 : pe.mode) === "replace")
@@ -16009,7 +16011,7 @@ function Uq(e) {
             };
             typeof requestAnimationFrame == "function" ? requestAnimationFrame(Io) : window.setTimeout(Io, 0);
           }
-        (lt = ce.current) == null || lt.focus();
+        (at = ce.current) == null || at.focus();
         return;
       }
       const ze = ne.current;
@@ -16122,13 +16124,13 @@ function Uq(e) {
           if (!ze) return;
           const nt = pe.position === "end", qt = ze.state.selection.main, Pt = nt ? ze.state.doc.length : qt.from, xn = nt ? ze.state.doc.length : qt.to, Vn = nt && ze.state.doc.length > 0 && !/\s/.test(ze.state.doc.sliceString(ze.state.doc.length - 1)) ? " " : "";
           let be = Pt + Vn.length;
-          const lt = [], Ot = X.map((ns) => {
+          const at = [], Ot = X.map((ns) => {
             const ds = cg(ns);
-            return lt.push({ from: be, to: be + ds.length, tag: ns }), be += ds.length + 1, ds;
+            return at.push({ from: be, to: be + ds.length, tag: ns }), be += ds.length + 1, ds;
           }).join(" "), Tn = Ot ? `${Vn}${Ot} ` : "";
           ze.dispatch({
             changes: { from: Pt, to: xn, insert: Tn },
-            effects: lt.length > 0 ? lt.map(
+            effects: at.length > 0 ? at.map(
               (ns) => gm.of({
                 ...ns,
                 tag: Re(ns.tag)
@@ -16226,13 +16228,13 @@ function Uq(e) {
       const qt = ze === "inline" ? [...X.tags ?? []] : [], Pt = qt.map(cg).join(" "), xn = ze === "inline" ? Pt && X.text ? `${Pt} ${X.text}` : Pt || (X.text ?? "") : X.text ?? "", Vn = [il.of()];
       if (qt.length > 0) {
         let be = 0;
-        for (const lt of qt) {
-          const Ot = cg(lt);
+        for (const at of qt) {
+          const Ot = cg(at);
           Vn.push(
             gm.of({
               from: be,
               to: be + Ot.length,
-              tag: Re(lt)
+              tag: Re(at)
             })
           ), be += Ot.length + 1;
         }
@@ -21291,7 +21293,7 @@ function hA({
           const ne = LS(q), le = vy(q), ce = zU(q, l), we = pQ(q, b), ve = ce || we.cancellationReason, ae = vg(q) === "failed" ? "failed" : Zi(q.status) ? "active" : "completed", Pe = l(ae === "active" ? "subagent.running" : ae === "failed" ? "subagent.failed" : "subagent.completed"), $e = w === q.callId, Ce = (a == null ? void 0 : a.toolCallId) === q.callId, ke = Ce ? l("subagent.pending") : Pe, Ee = xh(
             ne,
             l
-          ), Xe = !!le && !qU(ne), mt = /* @__PURE__ */ d(Nt, { children: [
+          ), Xe = !!le && !qU(ne), pt = /* @__PURE__ */ d(Nt, { children: [
             /* @__PURE__ */ o(
               "span",
               {
@@ -21327,7 +21329,7 @@ function hA({
                 className: Zo.row,
                 "data-agent-status": ae,
                 "aria-disabled": "true",
-                children: mt
+                children: pt
               }
             ) : /* @__PURE__ */ d(
               "button",
@@ -21342,7 +21344,7 @@ function hA({
                   c ? c.onOpen(q) : g($e ? null : q.callId);
                 },
                 children: [
-                  mt,
+                  pt,
                   /* @__PURE__ */ o(
                     ia,
                     {
@@ -23873,7 +23875,7 @@ function Ts(e, t) {
 const jA = /* @__PURE__ */ wt("ZodObject", (e, t) => {
   UY.init(e, t), _r.init(e, t), wr(e, "shape", () => t.shape), e.keyof = () => kl(Object.keys(e._zod.def.shape)), e.catchall = (n) => e.clone({ ...e._zod.def, catchall: n }), e.passthrough = () => e.clone({ ...e._zod.def, catchall: sr() }), e.loose = () => e.clone({ ...e._zod.def, catchall: sr() }), e.strict = () => e.clone({ ...e._zod.def, catchall: r1() }), e.strip = () => e.clone({ ...e._zod.def, catchall: void 0 }), e.extend = (n) => uZ(e, n), e.merge = (n) => mZ(e, n), e.pick = (n) => cZ(e, n), e.omit = (n) => dZ(e, n), e.partial = (...n) => pZ(QA, e, n[0]), e.required = (...n) => hZ(ZA, e, n[0]);
 });
-function at(e, t) {
+function lt(e, t) {
   const n = {
     type: "object",
     get shape() {
@@ -24133,9 +24135,9 @@ Ua({
    */
   pollInterval: Hs().optional()
 });
-const oee = at({
+const oee = lt({
   ttl: Hs().optional()
-}), ree = at({
+}), ree = lt({
   taskId: Ye()
 }), jS = Ua({
   /**
@@ -24146,7 +24148,7 @@ const oee = at({
    * If specified, this request is related to the provided task.
    */
   [wm]: ree.optional()
-}), Sl = at({
+}), Sl = lt({
   /**
    * See [General fields: `_meta`](/specification/draft/basic/index#meta) for notes on `_meta` usage.
    */
@@ -24161,16 +24163,16 @@ const oee = at({
    * for task augmentation of specific request types in their capabilities.
    */
   task: oee.optional()
-}), iee = (e) => Ug.safeParse(e).success, aa = at({
+}), iee = (e) => Ug.safeParse(e).success, aa = lt({
   method: Ye(),
   params: Sl.loose().optional()
-}), Wl = at({
+}), Wl = lt({
   /**
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
   _meta: jS.optional()
-}), Hl = at({
+}), Hl = lt({
   method: Ye(),
   params: Wl.loose().optional()
 }), la = Ua({
@@ -24179,14 +24181,14 @@ const oee = at({
    * for notes on _meta usage.
    */
   _meta: jS.optional()
-}), Wg = mo([Ye(), Hs().int()]), tR = at({
+}), Wg = mo([Ye(), Hs().int()]), tR = lt({
   jsonrpc: Ze(Iy),
   id: Wg,
   ...aa.shape
-}).strict(), G2 = (e) => tR.safeParse(e).success, nR = at({
+}).strict(), G2 = (e) => tR.safeParse(e).success, nR = lt({
   jsonrpc: Ze(Iy),
   ...Hl.shape
-}).strict(), aee = (e) => nR.safeParse(e).success, VS = at({
+}).strict(), aee = (e) => nR.safeParse(e).success, VS = lt({
   jsonrpc: Ze(Iy),
   id: Wg,
   result: la
@@ -24195,10 +24197,10 @@ var Uo;
 (function(e) {
   e[e.ConnectionClosed = -32e3] = "ConnectionClosed", e[e.RequestTimeout = -32001] = "RequestTimeout", e[e.ParseError = -32700] = "ParseError", e[e.InvalidRequest = -32600] = "InvalidRequest", e[e.MethodNotFound = -32601] = "MethodNotFound", e[e.InvalidParams = -32602] = "InvalidParams", e[e.InternalError = -32603] = "InternalError", e[e.UrlElicitationRequired = -32042] = "UrlElicitationRequired";
 })(Uo || (Uo = {}));
-const GS = at({
+const GS = lt({
   jsonrpc: Ze(Iy),
   id: Wg.optional(),
-  error: at({
+  error: lt({
     /**
      * The error type that occurred.
      */
@@ -24233,7 +24235,7 @@ const sR = la.strict(), dee = Wl.extend({
 }), KS = Hl.extend({
   method: Ze("notifications/cancelled"),
   params: dee
-}), uee = at({
+}), uee = lt({
   /**
    * URL or data URI for the icon.
    */
@@ -24257,7 +24259,7 @@ const sR = la.strict(), dee = Wl.extend({
    * If not provided, the client should assume the icon can be used with any theme.
    */
   theme: kl(["light", "dark"]).optional()
-}), Hg = at({
+}), Hg = lt({
   /**
    * Optional set of sized icons that the client can display in a user interface.
    *
@@ -24270,7 +24272,7 @@ const sR = la.strict(), dee = Wl.extend({
    * - `image/webp` - WebP images (modern, efficient format)
    */
   icons: Ts(uee).optional()
-}), vh = at({
+}), vh = lt({
   /** Intended for programmatic or logical use, but used as a display name in past specs or fallback */
   name: Ye(),
   /**
@@ -24298,9 +24300,9 @@ const sR = la.strict(), dee = Wl.extend({
    * or tools it provides, while a client might describe its intended use case.
    */
   description: Ye().optional()
-}), mee = HS(at({
+}), mee = HS(lt({
   applyDefaults: pr().optional()
-}), yo(Ye(), sr())), pee = JA((e) => e && typeof e == "object" && !Array.isArray(e) && Object.keys(e).length === 0 ? { form: {} } : e, HS(at({
+}), yo(Ye(), sr())), pee = JA((e) => e && typeof e == "object" && !Array.isArray(e) && Object.keys(e).length === 0 ? { form: {} } : e, HS(lt({
   form: mee.optional(),
   url: Ai.optional()
 }), yo(Ye(), sr()).optional())), hee = Ua({
@@ -24349,7 +24351,7 @@ const sR = la.strict(), dee = Wl.extend({
       call: Ai.optional()
     }).optional()
   }).optional()
-}), gee = at({
+}), gee = lt({
   /**
    * Experimental, non-standard capabilities that the client supports.
    */
@@ -24357,7 +24359,7 @@ const sR = la.strict(), dee = Wl.extend({
   /**
    * Present if the client supports sampling from an LLM.
    */
-  sampling: at({
+  sampling: lt({
     /**
      * Present if the client supports context inclusion via includeContext parameter.
      * If not declared, servers SHOULD only use `includeContext: "none"` (or omit it).
@@ -24375,7 +24377,7 @@ const sR = la.strict(), dee = Wl.extend({
   /**
    * Present if the client supports listing roots.
    */
-  roots: at({
+  roots: lt({
     /**
      * Whether the client supports issuing notifications for changes to the roots list.
      */
@@ -24399,7 +24401,7 @@ const sR = la.strict(), dee = Wl.extend({
 }), wee = aa.extend({
   method: Ze("initialize"),
   params: bee
-}), yee = at({
+}), yee = lt({
   /**
    * Experimental, non-standard capabilities that the server supports.
    */
@@ -24415,7 +24417,7 @@ const sR = la.strict(), dee = Wl.extend({
   /**
    * Present if the server offers any prompt templates.
    */
-  prompts: at({
+  prompts: lt({
     /**
      * Whether this server supports issuing notifications for changes to the prompt list.
      */
@@ -24424,7 +24426,7 @@ const sR = la.strict(), dee = Wl.extend({
   /**
    * Present if the server offers any resources to read.
    */
-  resources: at({
+  resources: lt({
     /**
      * Whether this server supports clients subscribing to resource updates.
      */
@@ -24437,7 +24439,7 @@ const sR = la.strict(), dee = Wl.extend({
   /**
    * Present if the server offers any tools to call.
    */
-  tools: at({
+  tools: lt({
     /**
      * Whether this server supports issuing notifications for changes to the tool list.
      */
@@ -24470,7 +24472,7 @@ const sR = la.strict(), dee = Wl.extend({
 }), Ry = aa.extend({
   method: Ze("ping"),
   params: Sl.optional()
-}), kee = at({
+}), kee = lt({
   /**
    * The progress thus far. This should increase every time progress is made, even if the total is unknown.
    */
@@ -24483,7 +24485,7 @@ const sR = la.strict(), dee = Wl.extend({
    * An optional message describing the current progress.
    */
   message: Fr(Ye())
-}), See = at({
+}), See = lt({
   ...Wl.shape,
   ...kee.shape,
   /**
@@ -24507,7 +24509,7 @@ const sR = la.strict(), dee = Wl.extend({
    * If present, there may be more results available.
    */
   nextCursor: eR.optional()
-}), xee = kl(["working", "input_required", "completed", "failed", "cancelled"]), Gg = at({
+}), xee = kl(["working", "input_required", "completed", "failed", "cancelled"]), Gg = lt({
   taskId: Ye(),
   status: xee,
   /**
@@ -24554,7 +24556,7 @@ const e8 = jg.extend({
   params: Sl.extend({
     taskId: Ye()
   })
-}), Nee = la.merge(Gg), oR = at({
+}), Nee = la.merge(Gg), oR = lt({
   /**
    * The URI of this resource.
    */
@@ -24584,7 +24586,7 @@ const e8 = jg.extend({
    * A base64-encoded string representing the binary data of the item.
    */
   blob: s8
-}), Kg = kl(["user", "assistant"]), Th = at({
+}), Kg = kl(["user", "assistant"]), Th = lt({
   /**
    * Intended audience(s) for the resource.
    */
@@ -24597,7 +24599,7 @@ const e8 = jg.extend({
    * ISO 8601 timestamp for the most recent modification.
    */
   lastModified: zA({ offset: !0 }).optional()
-}), aR = at({
+}), aR = lt({
   ...vh.shape,
   ...Hg.shape,
   /**
@@ -24629,7 +24631,7 @@ const e8 = jg.extend({
    * for notes on _meta usage.
    */
   _meta: Fr(Ua({}))
-}), Iee = at({
+}), Iee = lt({
   ...vh.shape,
   ...Hg.shape,
   /**
@@ -24692,7 +24694,7 @@ const e8 = jg.extend({
 }), Lee = Hl.extend({
   method: Ze("notifications/resources/updated"),
   params: Mee
-}), Dee = at({
+}), Dee = lt({
   /**
    * The name of the argument.
    */
@@ -24705,7 +24707,7 @@ const e8 = jg.extend({
    * Whether this argument must be provided.
    */
   required: Fr(pr())
-}), Bee = at({
+}), Bee = lt({
   ...vh.shape,
   ...Hg.shape,
   /**
@@ -24737,7 +24739,7 @@ const e8 = jg.extend({
 }), Fee = aa.extend({
   method: Ze("prompts/get"),
   params: Oee
-}), r8 = at({
+}), r8 = lt({
   type: Ze("text"),
   /**
    * The text content of the message.
@@ -24752,7 +24754,7 @@ const e8 = jg.extend({
    * for notes on _meta usage.
    */
   _meta: yo(Ye(), sr()).optional()
-}), i8 = at({
+}), i8 = lt({
   type: Ze("image"),
   /**
    * The base64-encoded image data.
@@ -24771,7 +24773,7 @@ const e8 = jg.extend({
    * for notes on _meta usage.
    */
   _meta: yo(Ye(), sr()).optional()
-}), a8 = at({
+}), a8 = lt({
   type: Ze("audio"),
   /**
    * The base64-encoded audio data.
@@ -24790,7 +24792,7 @@ const e8 = jg.extend({
    * for notes on _meta usage.
    */
   _meta: yo(Ye(), sr()).optional()
-}), qee = at({
+}), qee = lt({
   type: Ze("tool_use"),
   /**
    * The name of the tool to invoke.
@@ -24812,7 +24814,7 @@ const e8 = jg.extend({
    * for notes on _meta usage.
    */
   _meta: yo(Ye(), sr()).optional()
-}), bR = at({
+}), bR = lt({
   type: Ze("resource"),
   resource: mo([rR, iR]),
   /**
@@ -24832,7 +24834,7 @@ const e8 = jg.extend({
   a8,
   wR,
   bR
-]), zee = at({
+]), zee = lt({
   role: Kg,
   content: Qg
 }), Uee = la.extend({
@@ -24844,7 +24846,7 @@ const e8 = jg.extend({
 }), yR = Hl.extend({
   method: Ze("notifications/prompts/list_changed"),
   params: Wl.optional()
-}), Wee = at({
+}), Wee = lt({
   /**
    * A human-readable title for the tool.
    */
@@ -24882,7 +24884,7 @@ const e8 = jg.extend({
    * Default: true
    */
   openWorldHint: pr().optional()
-}), Hee = at({
+}), Hee = lt({
   /**
    * Indicates the tool's preference for task-augmented execution.
    * - "required": Clients MUST invoke the tool as a task
@@ -24892,7 +24894,7 @@ const e8 = jg.extend({
    * If not present, defaults to "forbidden".
    */
   taskSupport: kl(["required", "optional", "forbidden"]).optional()
-}), l8 = at({
+}), l8 = lt({
   ...vh.shape,
   ...Hg.shape,
   /**
@@ -24903,7 +24905,7 @@ const e8 = jg.extend({
    * A JSON Schema 2020-12 object defining the expected parameters for the tool.
    * Must have type: 'object' at the root level per MCP spec.
    */
-  inputSchema: at({
+  inputSchema: lt({
     type: Ze("object"),
     properties: yo(Ye(), Ai).optional(),
     required: Ts(Ye()).optional()
@@ -24913,7 +24915,7 @@ const e8 = jg.extend({
    * returned in the structuredContent field of a CallToolResult.
    * Must have type: 'object' at the root level per MCP spec.
    */
-  outputSchema: at({
+  outputSchema: lt({
     type: Ze("object"),
     properties: yo(Ye(), Ai).optional(),
     required: Ts(Ye()).optional()
@@ -24984,7 +24986,7 @@ const Vee = Ug.extend({
   method: Ze("notifications/tools/list_changed"),
   params: Wl.optional()
 });
-at({
+lt({
   /**
    * If true, the list will be refreshed automatically when a list changed notification is received.
    * The callback will be called with the updated list.
@@ -25028,12 +25030,12 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
 }), CR = Hl.extend({
   method: Ze("notifications/message"),
   params: Qee
-}), Zee = at({
+}), Zee = lt({
   /**
    * A hint for a model name.
    */
   name: Ye().optional()
-}), Yee = at({
+}), Yee = lt({
   /**
    * Optional hints to use for model selection.
    */
@@ -25050,7 +25052,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
    * How much to prioritize intelligence and capabilities when selecting a model.
    */
   intelligencePriority: Hs().min(0).max(1).optional()
-}), Jee = at({
+}), Jee = lt({
   /**
    * Controls when tools are used:
    * - "auto": Model decides whether to use tools (default)
@@ -25058,11 +25060,11 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
    * - "none": Model MUST NOT use any tools
    */
   mode: kl(["auto", "required", "none"]).optional()
-}), Xee = at({
+}), Xee = lt({
   type: Ze("tool_result"),
   toolUseId: Ye().describe("The unique identifier for the corresponding tool call."),
   content: Ts(Qg).default([]),
-  structuredContent: at({}).loose().optional(),
+  structuredContent: lt({}).loose().optional(),
   isError: pr().optional(),
   /**
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
@@ -25075,7 +25077,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
   a8,
   qee,
   Xee
-]), tte = at({
+]), tte = lt({
   role: Kg,
   content: mo([O0, Ts(O0)]),
   /**
@@ -25170,12 +25172,12 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
    * Response content. May be a single block or array. May include ToolUseContent if stopReason is "toolUse".
    */
   content: mo([O0, Ts(O0)])
-}), rte = at({
+}), rte = lt({
   type: Ze("boolean"),
   title: Ye().optional(),
   description: Ye().optional(),
   default: pr().optional()
-}), ite = at({
+}), ite = lt({
   type: Ze("string"),
   title: Ye().optional(),
   description: Ye().optional(),
@@ -25183,54 +25185,54 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
   maxLength: Hs().optional(),
   format: kl(["email", "uri", "date", "date-time"]).optional(),
   default: Ye().optional()
-}), ate = at({
+}), ate = lt({
   type: kl(["number", "integer"]),
   title: Ye().optional(),
   description: Ye().optional(),
   minimum: Hs().optional(),
   maximum: Hs().optional(),
   default: Hs().optional()
-}), lte = at({
+}), lte = lt({
   type: Ze("string"),
   title: Ye().optional(),
   description: Ye().optional(),
   enum: Ts(Ye()),
   default: Ye().optional()
-}), cte = at({
+}), cte = lt({
   type: Ze("string"),
   title: Ye().optional(),
   description: Ye().optional(),
-  oneOf: Ts(at({
+  oneOf: Ts(lt({
     const: Ye(),
     title: Ye()
   })),
   default: Ye().optional()
-}), dte = at({
+}), dte = lt({
   type: Ze("string"),
   title: Ye().optional(),
   description: Ye().optional(),
   enum: Ts(Ye()),
   enumNames: Ts(Ye()).optional(),
   default: Ye().optional()
-}), ute = mo([lte, cte]), mte = at({
+}), ute = mo([lte, cte]), mte = lt({
   type: Ze("array"),
   title: Ye().optional(),
   description: Ye().optional(),
   minItems: Hs().optional(),
   maxItems: Hs().optional(),
-  items: at({
+  items: lt({
     type: Ze("string"),
     enum: Ts(Ye())
   }),
   default: Ts(Ye()).optional()
-}), pte = at({
+}), pte = lt({
   type: Ze("array"),
   title: Ye().optional(),
   description: Ye().optional(),
   minItems: Hs().optional(),
   maxItems: Hs().optional(),
-  items: at({
-    anyOf: Ts(at({
+  items: lt({
+    anyOf: Ts(lt({
       const: Ye(),
       title: Ye()
     }))
@@ -25251,7 +25253,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
    * A restricted subset of JSON Schema.
    * Only top-level properties are allowed, without nesting.
    */
-  requestedSchema: at({
+  requestedSchema: lt({
     type: Ze("object"),
     properties: yo(Ye(), gte),
     required: Ts(Ye()).optional()
@@ -25300,13 +25302,13 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
    * We normalize null to undefined for leniency while maintaining type compatibility.
    */
   content: JA((e) => e === null ? void 0 : e, yo(Ye(), mo([Ye(), Hs(), pr(), Ts(Ye())])).optional())
-}), Cte = at({
+}), Cte = lt({
   type: Ze("ref/resource"),
   /**
    * The URI or URI template of the resource.
    */
   uri: Ye()
-}), xte = at({
+}), xte = lt({
   type: Ze("ref/prompt"),
   /**
    * The name of the prompt or prompt template
@@ -25317,7 +25319,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
   /**
    * The argument's information
    */
-  argument: at({
+  argument: lt({
     /**
      * The name of the argument
      */
@@ -25327,7 +25329,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
      */
     value: Ye()
   }),
-  context: at({
+  context: lt({
     /**
      * Previously-resolved variables in a URI template or prompt.
      */
@@ -25351,7 +25353,7 @@ const SR = kl(["debug", "info", "notice", "warning", "error", "critical", "alert
      */
     hasMore: Fr(pr())
   })
-}), Ate = at({
+}), Ate = lt({
   /**
    * The URI identifying the root. This *must* start with file:// for now.
    */
@@ -26364,21 +26366,21 @@ Individual style keys are optional - hosts may provide any subset of these value
 Values are strings containing CSS values (colors, sizes, font stacks, etc.).
 
 Note: This type uses \`Record<K, string | undefined>\` rather than \`Partial<Record<K, string>>\`
-for compatibility with Zod schema generation. Both are functionally equivalent for validation.`), Wte = at({ method: Ze("ui/open-link"), params: at({ url: Ye().describe("URL to open in the host's browser") }) });
-at({ isError: pr().optional().describe("True if the host failed to open the URL (e.g., due to security policy).") }).passthrough();
-at({ isError: pr().optional().describe("True if the download failed (e.g., user cancelled or host denied).") }).passthrough();
-at({ isError: pr().optional().describe("True if the host rejected or failed to deliver the message.") }).passthrough();
-var Hte = at({ method: Ze("ui/notifications/sandbox-proxy-ready"), params: at({}) }), d8 = at({ connectDomains: Ts(Ye()).optional().describe(`Origins for network requests (fetch/XHR/WebSocket).
+for compatibility with Zod schema generation. Both are functionally equivalent for validation.`), Wte = lt({ method: Ze("ui/open-link"), params: lt({ url: Ye().describe("URL to open in the host's browser") }) });
+lt({ isError: pr().optional().describe("True if the host failed to open the URL (e.g., due to security policy).") }).passthrough();
+lt({ isError: pr().optional().describe("True if the download failed (e.g., user cancelled or host denied).") }).passthrough();
+lt({ isError: pr().optional().describe("True if the host rejected or failed to deliver the message.") }).passthrough();
+var Hte = lt({ method: Ze("ui/notifications/sandbox-proxy-ready"), params: lt({}) }), d8 = lt({ connectDomains: Ts(Ye()).optional().describe(`Origins for network requests (fetch/XHR/WebSocket).
 
 - Maps to CSP \`connect-src\` directive
-- Empty or omitted → no network connections (secure default)`), resourceDomains: Ts(Ye()).optional().describe("Origins for static resources (images, scripts, stylesheets, fonts, media).\n\n- Maps to CSP `img-src`, `script-src`, `style-src`, `font-src`, `media-src` directives\n- Wildcard subdomains supported: `https://*.example.com`\n- Empty or omitted → no network resources (secure default)"), frameDomains: Ts(Ye()).optional().describe("Origins for nested iframes.\n\n- Maps to CSP `frame-src` directive\n- Empty or omitted → no nested iframes allowed (`frame-src 'none'`)"), baseUriDomains: Ts(Ye()).optional().describe("Allowed base URIs for the document.\n\n- Maps to CSP `base-uri` directive\n- Empty or omitted → only same origin allowed (`base-uri 'self'`)") }), u8 = at({ camera: at({}).optional().describe("Request camera access.\n\nMaps to Permission Policy `camera` feature."), microphone: at({}).optional().describe("Request microphone access.\n\nMaps to Permission Policy `microphone` feature."), geolocation: at({}).optional().describe("Request geolocation access.\n\nMaps to Permission Policy `geolocation` feature."), clipboardWrite: at({}).optional().describe("Request clipboard write access.\n\nMaps to Permission Policy `clipboard-write` feature.") }), jte = at({ method: Ze("ui/notifications/size-changed"), params: at({ width: Hs().optional().describe("New width in pixels."), height: Hs().optional().describe("New height in pixels.") }) });
-at({ method: Ze("ui/notifications/tool-input"), params: at({ arguments: yo(Ye(), sr().describe("Complete tool call arguments as key-value pairs.")).optional().describe("Complete tool call arguments as key-value pairs.") }) });
-at({ method: Ze("ui/notifications/tool-input-partial"), params: at({ arguments: yo(Ye(), sr().describe("Partial tool call arguments (incomplete, may change).")).optional().describe("Partial tool call arguments (incomplete, may change).") }) });
-at({ method: Ze("ui/notifications/tool-cancelled"), params: at({ reason: Ye().optional().describe('Optional reason for the cancellation (e.g., "user action", "timeout").') }) });
-var Vte = at({ fonts: Ye().optional() }), Gte = at({ variables: Ute.optional().describe("CSS variables for theming the app."), css: Vte.optional().describe("CSS blocks that apps can inject.") });
-at({ method: Ze("ui/resource-teardown"), params: at({}) });
-var Kte = yo(Ye(), sr()), Z2 = at({ text: at({}).optional().describe("Host supports text content blocks."), image: at({}).optional().describe("Host supports image content blocks."), audio: at({}).optional().describe("Host supports audio content blocks."), resource: at({}).optional().describe("Host supports resource content blocks."), resourceLink: at({}).optional().describe("Host supports resource link content blocks."), structuredContent: at({}).optional().describe("Host supports structured content.") }), Qte = at({ method: Ze("ui/notifications/request-teardown"), params: at({}).optional() }), Zte = at({ experimental: yo(Ye(), yo(Ye(), HA()).describe("Experimental features keyed by identifier.")).optional().describe("Experimental features keyed by identifier."), openLinks: at({}).optional().describe("Host supports opening external URLs."), downloadFile: at({}).optional().describe("Host supports file downloads via ui/download-file."), serverTools: at({ listChanged: pr().optional().describe("Host supports tools/list_changed notifications.") }).optional().describe("Host can proxy tool calls to the MCP server."), serverResources: at({ listChanged: pr().optional().describe("Host supports resources/list_changed notifications.") }).optional().describe("Host can proxy resource reads to the MCP server."), logging: at({}).optional().describe("Host accepts log messages."), sandbox: at({ permissions: u8.optional().describe("Permissions granted by the host (camera, microphone, geolocation)."), csp: d8.optional().describe("CSP domains approved by the host.") }).optional().describe("Sandbox configuration applied by the host."), updateModelContext: Z2.optional().describe("Host accepts context updates (ui/update-model-context) to be included in the model's context for future turns."), message: Z2.optional().describe("Host supports receiving content messages (ui/message) from the view."), sampling: at({ tools: at({}).optional().describe("Host supports tool use via `tools` and `toolChoice` parameters.") }).optional().describe("Host supports LLM sampling (sampling/createMessage) from the view.\nMirrors the MCP `ClientCapabilities.sampling` shape so hosts can pass it through.") }), Yte = at({ experimental: yo(Ye(), yo(Ye(), HA()).describe("Experimental features keyed by identifier.")).optional().describe("Experimental features keyed by identifier."), tools: at({ listChanged: pr().optional().describe("App supports tools/list_changed notifications.") }).optional().describe("App exposes MCP-style tools that the host can call."), availableDisplayModes: Ts(Tg).optional().describe("Display modes the app supports.") }), Jte = at({ method: Ze("ui/notifications/initialized"), params: at({}).optional() });
-at({ csp: d8.optional().describe("Content Security Policy configuration for UI resources."), permissions: u8.optional().describe("Sandbox permissions requested by the UI resource."), domain: Ye().optional().describe(`Dedicated origin for view sandbox.
+- Empty or omitted → no network connections (secure default)`), resourceDomains: Ts(Ye()).optional().describe("Origins for static resources (images, scripts, stylesheets, fonts, media).\n\n- Maps to CSP `img-src`, `script-src`, `style-src`, `font-src`, `media-src` directives\n- Wildcard subdomains supported: `https://*.example.com`\n- Empty or omitted → no network resources (secure default)"), frameDomains: Ts(Ye()).optional().describe("Origins for nested iframes.\n\n- Maps to CSP `frame-src` directive\n- Empty or omitted → no nested iframes allowed (`frame-src 'none'`)"), baseUriDomains: Ts(Ye()).optional().describe("Allowed base URIs for the document.\n\n- Maps to CSP `base-uri` directive\n- Empty or omitted → only same origin allowed (`base-uri 'self'`)") }), u8 = lt({ camera: lt({}).optional().describe("Request camera access.\n\nMaps to Permission Policy `camera` feature."), microphone: lt({}).optional().describe("Request microphone access.\n\nMaps to Permission Policy `microphone` feature."), geolocation: lt({}).optional().describe("Request geolocation access.\n\nMaps to Permission Policy `geolocation` feature."), clipboardWrite: lt({}).optional().describe("Request clipboard write access.\n\nMaps to Permission Policy `clipboard-write` feature.") }), jte = lt({ method: Ze("ui/notifications/size-changed"), params: lt({ width: Hs().optional().describe("New width in pixels."), height: Hs().optional().describe("New height in pixels.") }) });
+lt({ method: Ze("ui/notifications/tool-input"), params: lt({ arguments: yo(Ye(), sr().describe("Complete tool call arguments as key-value pairs.")).optional().describe("Complete tool call arguments as key-value pairs.") }) });
+lt({ method: Ze("ui/notifications/tool-input-partial"), params: lt({ arguments: yo(Ye(), sr().describe("Partial tool call arguments (incomplete, may change).")).optional().describe("Partial tool call arguments (incomplete, may change).") }) });
+lt({ method: Ze("ui/notifications/tool-cancelled"), params: lt({ reason: Ye().optional().describe('Optional reason for the cancellation (e.g., "user action", "timeout").') }) });
+var Vte = lt({ fonts: Ye().optional() }), Gte = lt({ variables: Ute.optional().describe("CSS variables for theming the app."), css: Vte.optional().describe("CSS blocks that apps can inject.") });
+lt({ method: Ze("ui/resource-teardown"), params: lt({}) });
+var Kte = yo(Ye(), sr()), Z2 = lt({ text: lt({}).optional().describe("Host supports text content blocks."), image: lt({}).optional().describe("Host supports image content blocks."), audio: lt({}).optional().describe("Host supports audio content blocks."), resource: lt({}).optional().describe("Host supports resource content blocks."), resourceLink: lt({}).optional().describe("Host supports resource link content blocks."), structuredContent: lt({}).optional().describe("Host supports structured content.") }), Qte = lt({ method: Ze("ui/notifications/request-teardown"), params: lt({}).optional() }), Zte = lt({ experimental: yo(Ye(), yo(Ye(), HA()).describe("Experimental features keyed by identifier.")).optional().describe("Experimental features keyed by identifier."), openLinks: lt({}).optional().describe("Host supports opening external URLs."), downloadFile: lt({}).optional().describe("Host supports file downloads via ui/download-file."), serverTools: lt({ listChanged: pr().optional().describe("Host supports tools/list_changed notifications.") }).optional().describe("Host can proxy tool calls to the MCP server."), serverResources: lt({ listChanged: pr().optional().describe("Host supports resources/list_changed notifications.") }).optional().describe("Host can proxy resource reads to the MCP server."), logging: lt({}).optional().describe("Host accepts log messages."), sandbox: lt({ permissions: u8.optional().describe("Permissions granted by the host (camera, microphone, geolocation)."), csp: d8.optional().describe("CSP domains approved by the host.") }).optional().describe("Sandbox configuration applied by the host."), updateModelContext: Z2.optional().describe("Host accepts context updates (ui/update-model-context) to be included in the model's context for future turns."), message: Z2.optional().describe("Host supports receiving content messages (ui/message) from the view."), sampling: lt({ tools: lt({}).optional().describe("Host supports tool use via `tools` and `toolChoice` parameters.") }).optional().describe("Host supports LLM sampling (sampling/createMessage) from the view.\nMirrors the MCP `ClientCapabilities.sampling` shape so hosts can pass it through.") }), Yte = lt({ experimental: yo(Ye(), yo(Ye(), HA()).describe("Experimental features keyed by identifier.")).optional().describe("Experimental features keyed by identifier."), tools: lt({ listChanged: pr().optional().describe("App supports tools/list_changed notifications.") }).optional().describe("App exposes MCP-style tools that the host can call."), availableDisplayModes: Ts(Tg).optional().describe("Display modes the app supports.") }), Jte = lt({ method: Ze("ui/notifications/initialized"), params: lt({}).optional() });
+lt({ csp: d8.optional().describe("Content Security Policy configuration for UI resources."), permissions: u8.optional().describe("Sandbox permissions requested by the UI resource."), domain: Ye().optional().describe(`Dedicated origin for view sandbox.
 
 Useful when views need stable, dedicated origins for OAuth callbacks, CORS policies, or API key allowlists.
 
@@ -26393,21 +26395,21 @@ Boolean requesting whether a visible border and background is provided by the ho
 - \`true\`: request visible border + background
 - \`false\`: request no visible border + background
 - omitted: host decides border`) });
-var Y2 = at({ method: Ze("ui/request-display-mode"), params: at({ mode: Tg.describe("The display mode being requested.") }) });
-at({ mode: Tg.describe("The display mode that was actually set. May differ from requested if not supported.") }).passthrough();
+var Y2 = lt({ method: Ze("ui/request-display-mode"), params: lt({ mode: Tg.describe("The display mode being requested.") }) });
+lt({ mode: Tg.describe("The display mode that was actually set. May differ from requested if not supported.") }).passthrough();
 var Xte = mo([Ze("model"), Ze("app")]).describe("Tool visibility scope - who can access the tool.");
-at({ resourceUri: Ye().optional(), visibility: Ts(Xte).optional().describe(`Who can access this tool. Default: ["model", "app"]
+lt({ resourceUri: Ye().optional(), visibility: Ts(Xte).optional().describe(`Who can access this tool. Default: ["model", "app"]
 - "model": Tool visible to and callable by the agent
 - "app": Tool callable by the app from this server only`), csp: r1().optional(), permissions: r1().optional() });
-at({ mimeTypes: Ts(Ye()).optional().describe('Array of supported MIME types for UI resources.\nMust include `"text/html;profile=mcp-app"` for MCP Apps support.') });
-var ene = at({ method: Ze("ui/download-file"), params: at({ contents: Ts(mo([bR, wR])).describe("Resource contents to download — embedded (inline data) or linked (host fetches). Uses standard MCP resource types.") }) }), tne = at({ method: Ze("ui/message"), params: at({ role: Ze("user").describe('Message role, currently only "user" is supported.'), content: Ts(Qg).describe("Message content blocks (text, image, etc.).") }) });
-at({ method: Ze("ui/notifications/sandbox-resource-ready"), params: at({ html: Ye().describe("HTML content to load into the inner iframe."), sandbox: Ye().optional().describe("Optional override for the inner iframe's sandbox attribute."), csp: d8.optional().describe("CSP configuration from resource metadata."), permissions: u8.optional().describe("Sandbox permissions from resource metadata.") }) });
-at({ method: Ze("ui/notifications/tool-result"), params: xg.describe("Standard MCP tool execution result.") });
-var IR = at({ toolInfo: at({ id: Wg.optional().describe("JSON-RPC id of the tools/call request."), tool: l8.describe("Tool definition including name, inputSchema, etc.") }).optional().describe("Metadata of the tool call that instantiated this App."), theme: qte.optional().describe("Current color theme preference."), styles: Gte.optional().describe("Style configuration for theming the app."), displayMode: Tg.optional().describe("How the UI is currently displayed."), availableDisplayModes: Ts(Tg).optional().describe("Display modes the host supports."), containerDimensions: mo([at({ height: Hs().describe("Fixed container height in pixels.") }), at({ maxHeight: mo([Hs(), o1()]).optional().describe("Maximum container height in pixels.") })]).and(mo([at({ width: Hs().describe("Fixed container width in pixels.") }), at({ maxWidth: mo([Hs(), o1()]).optional().describe("Maximum container width in pixels.") })])).optional().describe(`Container dimensions. Represents the dimensions of the iframe or other
-container holding the app. Specify either width or maxWidth, and either height or maxHeight.`), locale: Ye().optional().describe("User's language and region preference in BCP 47 format."), timeZone: Ye().optional().describe("User's timezone in IANA format."), userAgent: Ye().optional().describe("Host application identifier."), platform: mo([Ze("web"), Ze("desktop"), Ze("mobile")]).optional().describe("Platform type for responsive design decisions."), deviceCapabilities: at({ touch: pr().optional().describe("Whether the device supports touch input."), hover: pr().optional().describe("Whether the device supports hover interactions.") }).optional().describe("Device input capabilities."), safeAreaInsets: at({ top: Hs().describe("Top safe area inset in pixels."), right: Hs().describe("Right safe area inset in pixels."), bottom: Hs().describe("Bottom safe area inset in pixels."), left: Hs().describe("Left safe area inset in pixels.") }).optional().describe("Mobile safe area boundaries in pixels.") }).passthrough();
-at({ method: Ze("ui/notifications/host-context-changed"), params: IR.describe("Partial context update containing only changed fields.") });
-var nne = at({ method: Ze("ui/update-model-context"), params: at({ content: Ts(Qg).optional().describe("Context content blocks (text, image, etc.)."), structuredContent: yo(Ye(), sr().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.") }) }), sne = at({ method: Ze("ui/initialize"), params: at({ appInfo: Ay.describe("App identification (name and version)."), appCapabilities: Yte.describe("Features and capabilities this app provides."), protocolVersion: Ye().describe("Protocol version this app supports.") }) });
-at({ protocolVersion: Ye().describe('Negotiated protocol version string (e.g., "2025-11-21").'), hostInfo: Ay.describe("Host application identification and version."), hostCapabilities: Zte.describe("Features and capabilities provided by the host."), hostContext: IR.describe("Rich context about the host environment.") }).passthrough();
+lt({ mimeTypes: Ts(Ye()).optional().describe('Array of supported MIME types for UI resources.\nMust include `"text/html;profile=mcp-app"` for MCP Apps support.') });
+var ene = lt({ method: Ze("ui/download-file"), params: lt({ contents: Ts(mo([bR, wR])).describe("Resource contents to download — embedded (inline data) or linked (host fetches). Uses standard MCP resource types.") }) }), tne = lt({ method: Ze("ui/message"), params: lt({ role: Ze("user").describe('Message role, currently only "user" is supported.'), content: Ts(Qg).describe("Message content blocks (text, image, etc.).") }) });
+lt({ method: Ze("ui/notifications/sandbox-resource-ready"), params: lt({ html: Ye().describe("HTML content to load into the inner iframe."), sandbox: Ye().optional().describe("Optional override for the inner iframe's sandbox attribute."), csp: d8.optional().describe("CSP configuration from resource metadata."), permissions: u8.optional().describe("Sandbox permissions from resource metadata.") }) });
+lt({ method: Ze("ui/notifications/tool-result"), params: xg.describe("Standard MCP tool execution result.") });
+var IR = lt({ toolInfo: lt({ id: Wg.optional().describe("JSON-RPC id of the tools/call request."), tool: l8.describe("Tool definition including name, inputSchema, etc.") }).optional().describe("Metadata of the tool call that instantiated this App."), theme: qte.optional().describe("Current color theme preference."), styles: Gte.optional().describe("Style configuration for theming the app."), displayMode: Tg.optional().describe("How the UI is currently displayed."), availableDisplayModes: Ts(Tg).optional().describe("Display modes the host supports."), containerDimensions: mo([lt({ height: Hs().describe("Fixed container height in pixels.") }), lt({ maxHeight: mo([Hs(), o1()]).optional().describe("Maximum container height in pixels.") })]).and(mo([lt({ width: Hs().describe("Fixed container width in pixels.") }), lt({ maxWidth: mo([Hs(), o1()]).optional().describe("Maximum container width in pixels.") })])).optional().describe(`Container dimensions. Represents the dimensions of the iframe or other
+container holding the app. Specify either width or maxWidth, and either height or maxHeight.`), locale: Ye().optional().describe("User's language and region preference in BCP 47 format."), timeZone: Ye().optional().describe("User's timezone in IANA format."), userAgent: Ye().optional().describe("Host application identifier."), platform: mo([Ze("web"), Ze("desktop"), Ze("mobile")]).optional().describe("Platform type for responsive design decisions."), deviceCapabilities: lt({ touch: pr().optional().describe("Whether the device supports touch input."), hover: pr().optional().describe("Whether the device supports hover interactions.") }).optional().describe("Device input capabilities."), safeAreaInsets: lt({ top: Hs().describe("Top safe area inset in pixels."), right: Hs().describe("Right safe area inset in pixels."), bottom: Hs().describe("Bottom safe area inset in pixels."), left: Hs().describe("Left safe area inset in pixels.") }).optional().describe("Mobile safe area boundaries in pixels.") }).passthrough();
+lt({ method: Ze("ui/notifications/host-context-changed"), params: IR.describe("Partial context update containing only changed fields.") });
+var nne = lt({ method: Ze("ui/update-model-context"), params: lt({ content: Ts(Qg).optional().describe("Context content blocks (text, image, etc.)."), structuredContent: yo(Ye(), sr().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.") }) }), sne = lt({ method: Ze("ui/initialize"), params: lt({ appInfo: Ay.describe("App identification (name and version)."), appCapabilities: Yte.describe("Features and capabilities this app provides."), protocolVersion: Ye().describe("Protocol version this app supports.") }) });
+lt({ protocolVersion: Ye().describe('Negotiated protocol version string (e.g., "2025-11-21").'), hostInfo: Ay.describe("Host application identification and version."), hostCapabilities: Zte.describe("Features and capabilities provided by the host."), hostContext: IR.describe("Rich context about the host environment.") }).passthrough();
 class one {
   constructor(t = window.parent, n) {
     Gn(this, "eventTarget");
@@ -30744,7 +30746,7 @@ const Oy = Ar(
       }
       return null;
     }, [Ce]), [
-      mt,
+      pt,
       Ve
     ] = S(Xe), hn = !!(l || c), dn = C(
       hn
@@ -30759,7 +30761,7 @@ const Oy = Ar(
       hn,
       Ce.length
     ]);
-    const Ge = !Ie && Xe !== null && mt !== Xe, Je = ge(() => {
+    const Ge = !Ie && Xe !== null && pt !== Xe, Je = ge(() => {
       for (let Se = Ee.length - 1; Se >= 0; Se -= 1) {
         const He = Ee[Se];
         if (He.type === "message" && Xc(He.message))
@@ -30932,7 +30934,7 @@ const Oy = Ar(
       it,
       _,
       ln
-    ]), { collapseCompletedTurns: Ue } = zl(), ut = Ue ?? !0, [Wt, Qn] = S(() => /* @__PURE__ */ new Map()), [Ms, Ks] = uM(), Qt = C(!1), jn = C(/* @__PURE__ */ new Map()), ct = C(void 0), pt = C([]), Sn = C(!0), Rn = C(!1), js = C(0), io = C(0), Ds = C(!1), Yt = C(0), wn = C(!1), Xt = C(0), sn = C(!1), Is = C(null), Mt = C(null), Xn = C(!1), _s = C(null), de = C(!1), _n = C(l), Ln = C(!!l), Xs = C(void 0), es = C(
+    ]), { collapseCompletedTurns: Ue } = zl(), ut = Ue ?? !0, [Wt, Qn] = S(() => /* @__PURE__ */ new Map()), [Ms, Ks] = uM(), Qt = C(!1), jn = C(/* @__PURE__ */ new Map()), ct = C(void 0), mt = C([]), Sn = C(!0), Rn = C(!1), js = C(0), io = C(0), Ds = C(!1), Yt = C(0), wn = C(!1), Xt = C(0), sn = C(!1), Is = C(null), Mt = C(null), Xn = C(!1), _s = C(null), de = C(!1), _n = C(l), Ln = C(!!l), Xs = C(void 0), es = C(
       void 0
     ), Qs = C(H), Vt = C(null), hi = C(c), on = C(c), vs = C(!1), As = C(!1), ye = C(void 0), Ke = C(void 0);
     on.current = c;
@@ -31210,15 +31212,15 @@ const Oy = Ar(
       var He;
       if (Ms || !Qt.current) return;
       Qt.current = !1;
-      for (const At of pt.current)
+      for (const At of mt.current)
         At.cancel();
-      pt.current = [];
+      mt.current = [];
       const Se = typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       Se || (He = rt.current) == null || He.querySelectorAll("[data-message-row-key]").forEach((At) => {
         if (typeof At.animate != "function") return;
         const Ft = At.dataset.messageRowKey, Tt = Ft ? jn.current.get(Ft) : void 0;
         if (Tt === void 0) {
-          pt.current.push(
+          mt.current.push(
             At.animate([{ opacity: 0 }, { opacity: 1 }], {
               duration: vv,
               easing: "ease-out"
@@ -31227,7 +31229,7 @@ const Oy = Ar(
           return;
         }
         const Pn = Tt - At.getBoundingClientRect().top;
-        Math.abs(Pn) < 1 || pt.current.push(
+        Math.abs(Pn) < 1 || mt.current.push(
           At.animate(
             [{ translate: `0 ${Pn}px` }, { translate: "0 0" }],
             {
@@ -31245,9 +31247,9 @@ const Oy = Ar(
     }, [Rs, Ms]), G(
       () => () => {
         ct.current !== void 0 && window.clearTimeout(ct.current);
-        for (const Se of pt.current)
+        for (const Se of mt.current)
           Se.cancel();
-        pt.current = [];
+        mt.current = [];
       },
       []
     );
@@ -35182,14 +35184,14 @@ function mue({
     N.current = !1, k.current += 1;
   }), []), G(() => {
     const Ee = ++E.current, Xe = $.current;
-    let mt = !0;
+    let pt = !0;
     if (v({
       queryKey: y,
       enabled: !1,
       mode: "hold"
     }), !(!Xe || !y || !m || g))
       return Hie(i.client, Xe).then((Ve) => {
-        mt && E.current === Ee && v({
+        pt && E.current === Ee && v({
           queryKey: y,
           enabled: Ve.enabled === !0,
           mode: Ve.mode
@@ -35197,7 +35199,7 @@ function mue({
       }).catch((Ve) => {
         console.warn("[web-shell] Voice status probe failed:", Ve);
       }), () => {
-        mt = !1;
+        pt = !1;
       };
   }, [g, m, y, i.client]);
   const O = m && !g && _.queryKey === y && _.enabled, [H, K] = S(
@@ -35222,11 +35224,11 @@ function mue({
     onUnexpectedClose: ({ code: Ee }) => {
       var hn, dn;
       if (Ee === 1013 || (w((vt) => vt + 1), Ee !== 1012)) return;
-      const Xe = (hn = $.current) == null ? void 0 : hn.ownerKey, mt = ++k.current;
+      const Xe = (hn = $.current) == null ? void 0 : hn.ownerKey, pt = ++k.current;
       b(!0);
       const Ve = () => {
         var vt;
-        !N.current || k.current !== mt || ((vt = $.current) == null ? void 0 : vt.ownerKey) !== Xe || (b(!1), w((qe) => qe + 1));
+        !N.current || k.current !== pt || ((vt = $.current) == null ? void 0 : vt.ownerKey) !== Xe || (b(!1), w((qe) => qe + 1));
       };
       try {
         const vt = (dn = i.refreshCapabilities) == null ? void 0 : dn.call(i);
@@ -36201,9 +36203,9 @@ function y8({
   ), _e = ge(() => p ? le ? p.tags.filter((ke) => ke.name.toLowerCase().includes(le)) : p.tags : [], [p, le]), ae = ge(() => p ? le ? p.recent.filter((ke) => ke.toLowerCase().includes(le)) : p.recent : [], [p, le]), Pe = ge(() => {
     const ke = /* @__PURE__ */ new Map();
     for (const Ee of ve) {
-      const Xe = Ee.name.indexOf("/"), mt = Xe > 0 ? Ee.name.slice(0, Xe) : "other";
-      let Ve = ke.get(mt);
-      Ve || (Ve = [], ke.set(mt, Ve)), Ve.push(Ee);
+      const Xe = Ee.name.indexOf("/"), pt = Xe > 0 ? Ee.name.slice(0, Xe) : "other";
+      let Ve = ke.get(pt);
+      Ve || (Ve = [], ke.set(pt, Ve)), Ve.push(Ee);
     }
     return ke;
   }, [ve]), $e = !le || u("branchPicker.action.pull").toLowerCase().includes(le) || u("branchPicker.action.push").toLowerCase().includes(le) || u("branchPicker.action.commit").toLowerCase().includes(le) || u("branchPicker.action.newBranch").toLowerCase().includes(le) || u("branchPicker.action.checkoutRef").toLowerCase().includes(le) || u("branchPicker.action.viewChanges").toLowerCase().includes(le);
@@ -36434,7 +36436,7 @@ function y8({
                     ([ke, Ee]) => /* @__PURE__ */ d("div", { children: [
                       /* @__PURE__ */ o("div", { className: Wn.remoteGroupLabel, children: ke }),
                       Ee.map((Xe) => {
-                        const mt = Xe.name.indexOf("/"), Ve = mt > 0 ? Xe.name.slice(mt + 1) : Xe.name;
+                        const pt = Xe.name.indexOf("/"), Ve = pt > 0 ? Xe.name.slice(pt + 1) : Xe.name;
                         return /* @__PURE__ */ o(
                           $v,
                           {
@@ -37699,7 +37701,7 @@ const g6 = Ar(
       onChatWidthModeChange: ke,
       onFocusFooter: Ee,
       dialogOpen: Xe = !1,
-      followupState: mt,
+      followupState: pt,
       onAcceptFollowup: Ve,
       onDismissFollowup: hn,
       sessionId: dn,
@@ -37742,10 +37744,10 @@ const g6 = Ar(
           targetKey: Ce
         };
       }
-      const lt = (((ns = xe.capabilities) == null ? void 0 : ns.workspaces) ?? []).filter((ko) => ko.primary);
-      if (lt.length === 1 && lt[0].trusted === !0)
+      const at = (((ns = xe.capabilities) == null ? void 0 : ns.workspaces) ?? []).filter((ko) => ko.primary);
+      if (at.length === 1 && at[0].trusted === !0)
         return { client: xe.client, targetKey: "<primary>" };
-      if (!(ls !== !0 || lt.length !== 0 || !((ds = xe.capabilities) != null && ds.workspaceCwd)))
+      if (!(ls !== !0 || at.length !== 0 || !((ds = xe.capabilities) != null && ds.workspaceCwd)))
         return {
           client: xe.client,
           targetKey: `<legacy-primary:${xe.capabilities.workspaceCwd}>`
@@ -37763,9 +37765,9 @@ const g6 = Ar(
       maxBytes: ot,
       targetKey: ht
     }), Qt = R(
-      (be, lt) => {
+      (be, at) => {
         var Ot;
-        ie.current = be, Re.current = ht, he.current = lt, (Ot = ue.current) == null || Ot.click();
+        ie.current = be, Re.current = ht, he.current = at, (Ot = ue.current) == null || Ot.click();
       },
       [ht]
     );
@@ -37797,7 +37799,7 @@ const g6 = Ar(
       currentMode: x,
       onFocusFooter: Ee,
       dialogOpen: Xe || Ue !== null,
-      followupState: mt,
+      followupState: pt,
       onAcceptFollowup: Ve,
       onDismissFollowup: hn,
       sessionId: dn,
@@ -37817,18 +37819,18 @@ const g6 = Ar(
       onFileUploadRequest: et ? Qt : void 0,
       workspaceUploadBusy: Ks.isBusy,
       editorTheme: hpe
-    }), { t: pt } = Qe();
+    }), { t: mt } = Qe();
     W1(n, () => ct.handle, [ct.handle]);
     const Sn = ct.addTags, Rn = ct.clearImageDragState, js = ct.focus, io = ct.ingestFiles, Ds = R(
       (be) => {
-        const lt = Gk(be).trim();
+        const at = Gk(be).trim();
         Sn(
           [
             {
-              id: `file:${lt}`,
+              id: `file:${at}`,
               kind: "file",
               value: be,
-              serialized: lt
+              serialized: at
             }
           ],
           { placement: "inline", position: "end" }
@@ -37838,19 +37840,19 @@ const g6 = Ar(
     ), Yt = (be) => {
       switch (be.status) {
         case "pending":
-          return pt("composer.upload.pending");
-        case "uploading":
-          return `${pt("composer.upload.uploading")} ${Math.round(
-            be.progress * 100
-          )}%`;
+          return mt("composer.upload.pending");
+        case "uploading": {
+          const at = Math.round(be.progress * 100);
+          return at >= 100 ? mt("composer.upload.saving") : `${mt("composer.upload.uploading")} ${at}%`;
+        }
         case "done":
-          return be.resultPath !== void 0 && be.resultPath !== be.targetPath ? `${pt("composer.upload.renamed")} ${be.resultPath}` : pt("composer.upload.done");
+          return be.resultPath !== void 0 && be.resultPath !== be.targetPath ? `${mt("composer.upload.renamed")} ${be.resultPath}` : mt("composer.upload.done");
         case "error":
-          return be.error ?? (be.errorCode === "tooLarge" ? pt("composer.upload.error.tooLarge", {
+          return be.error ?? (be.errorCode === "tooLarge" ? mt("composer.upload.error.tooLarge", {
             limit: `${Math.round(ot / (1024 * 1024))} MiB`
-          }) : be.errorCode === "noDaemon" ? pt("composer.upload.error.noDaemon") : be.errorCode === "tooManyFiles" ? pt("composer.upload.error.tooManyFiles", {
+          }) : be.errorCode === "noDaemon" ? mt("composer.upload.error.noDaemon") : be.errorCode === "tooManyFiles" ? mt("composer.upload.error.tooManyFiles", {
             count: be.skippedCount ?? 0
-          }) : pt("composer.upload.error"));
+          }) : mt("composer.upload.error"));
       }
     }, [wn, Xt] = S(!1), sn = C(0), Is = R(
       (be) => {
@@ -37877,7 +37879,7 @@ const g6 = Ar(
           ct.imageTransferHandlers.onDropCapture(be);
           return;
         }
-        const lt = upe(be.dataTransfer);
+        const at = upe(be.dataTransfer);
         if (sn.current = 0, Xt(!1), Ue !== null) {
           be.preventDefault(), be.stopPropagation();
           return;
@@ -37890,11 +37892,11 @@ const g6 = Ar(
           be.preventDefault();
           return;
         }
-        if (!et || lt.length === 0) {
+        if (!et || at.length === 0) {
           ct.imageTransferHandlers.onDropCapture(be);
           return;
         }
-        Rn(), be.preventDefault(), be.stopPropagation(), Qn(M ?? "."), ut(lt);
+        Rn(), be.preventDefault(), be.stopPropagation(), Qn(M ?? "."), ut(at);
       },
       [
         ct.imageTransferHandlers,
@@ -37922,8 +37924,8 @@ const g6 = Ar(
       () => ct.workspaceActionsRef.current,
       [ct.workspaceActionsRef]
     ), hi = R(
-      (be, lt) => {
-        if (lt === "upload") {
+      (be, at) => {
+        if (at === "upload") {
           if (!et) return;
           _n(be, M ?? ".", Ds);
         } else
@@ -37941,9 +37943,9 @@ const g6 = Ar(
     ), on = R(
       (be) => {
         Sn([be], { placement: "inline", position: "end" });
-        const lt = ct.viewRef.current;
-        lt && lt.dispatch({
-          selection: { anchor: lt.state.doc.length },
+        const at = ct.viewRef.current;
+        at && at.dispatch({
+          selection: { anchor: at.state.doc.length },
           scrollIntoView: !0
         }), js();
       },
@@ -37951,29 +37953,29 @@ const g6 = Ar(
     ), vs = R(
       (be) => {
         var Tn, ns;
-        const lt = ct.viewRef.current, Ot = Rde(
-          lt ? lt.state.doc.toString() : ct.getText(),
+        const at = ct.viewRef.current, Ot = Rde(
+          at ? at.state.doc.toString() : ct.getText(),
           be
         );
         if (!Ot) return js();
-        lt ? (lt.dispatch(Ot), lt.focus()) : ((ns = (Tn = ct.mobileComposer) == null ? void 0 : Tn.textareaRef.current) == null || ns.setSelectionRange(0, 0), ct.insertText(Ot.changes.insert));
+        at ? (at.dispatch(Ot), at.focus()) : ((ns = (Tn = ct.mobileComposer) == null ? void 0 : Tn.textareaRef.current) == null || ns.setSelectionRange(0, 0), ct.insertText(Ot.changes.insert));
       },
       [ct, js]
     ), As = R(
       (be) => {
-        const lt = Array.from(be.target.files ?? []), Ot = ie.current, Tn = Re.current, ns = he.current;
-        he.current = void 0, be.target.value = "", lt.length > 0 && Tn !== "" && Tn === ht ? (Ms.current = ns, Qn(Ot), ut(lt)) : ns == null || ns();
+        const at = Array.from(be.target.files ?? []), Ot = ie.current, Tn = Re.current, ns = he.current;
+        he.current = void 0, be.target.value = "", at.length > 0 && Tn !== "" && Tn === ht ? (Ms.current = ns, Qn(Ot), ut(at)) : ns == null || ns();
       },
       [ht]
     );
     G(() => {
       const be = ue.current;
       if (!et || !be) return;
-      const lt = () => {
+      const at = () => {
         const Ot = he.current;
         he.current = void 0, Ot == null || Ot();
       };
-      return be.addEventListener("cancel", lt), () => be.removeEventListener("cancel", lt);
+      return be.addEventListener("cancel", at), () => be.removeEventListener("cancel", at);
     }, [et]), G(() => {
       if (wn)
         return window.addEventListener("dragend", _s), window.addEventListener("blur", _s), () => {
@@ -37995,15 +37997,15 @@ const g6 = Ar(
     const [fi, gi] = S(""), jl = ct.slashMenu, zr = ct.closeSlashMenu, ii = ct.atMenu, rr = ct.closeAtMenu, lo = !!jl, Er = !!ii, Ys = ct.viewRef;
     G(() => {
       if (typeof window > "u" || !window.matchMedia) return;
-      const be = window.matchMedia("(hover: none), (pointer: coarse)"), lt = () => ks(RN());
-      return lt(), be.addEventListener("change", lt), () => be.removeEventListener("change", lt);
+      const be = window.matchMedia("(hover: none), (pointer: coarse)"), at = () => ks(RN());
+      return at(), be.addEventListener("change", at), () => be.removeEventListener("change", at);
     }, []), G(() => {
       po || An(!1);
     }, [po]), G(() => {
       if (!lo && !Er) return;
-      const be = (lt) => {
+      const be = (at) => {
         var ns, ds, ko;
-        const Ot = lt.target, Tn = To.current;
+        const Ot = at.target, Tn = To.current;
         Ot instanceof Node && Tn && !Tn.contains(Ot) && !((ns = ts.current) != null && ns.contains(Ot)) && !((ds = Et.current) != null && ds.contains(Ot)) && !((ko = xt.current) != null && ko.contains(Ot)) && (zr(), rr());
       };
       return window.addEventListener("mousedown", be), window.addEventListener("touchstart", be), () => {
@@ -38011,18 +38013,18 @@ const g6 = Ar(
       };
     }, [Er, lo, rr, zr]), G(() => {
       var Ot;
-      const be = To.current, lt = (Ot = Ys.current) == null ? void 0 : Ot.contentDOM;
-      if (!(!be || !lt))
-        return vpe(be, lt);
+      const be = To.current, at = (Ot = Ys.current) == null ? void 0 : Ot.contentDOM;
+      if (!(!be || !at))
+        return vpe(be, at);
     }, [Ys]), G(() => {
-      const be = To.current, lt = Y;
-      if (!be || lt === void 0) {
+      const be = To.current, at = Y;
+      if (!be || at === void 0) {
         un(!1);
         return;
       }
       const Ot = () => {
         un(
-          be.getBoundingClientRect().width >= lt - 50
+          be.getBoundingClientRect().width >= at - 50
         );
       };
       Ot();
@@ -38032,17 +38034,17 @@ const g6 = Ar(
     const Cl = ge(
       () => Sh.map((be) => ({
         id: be,
-        label: be === "plan" && I ? pt("mode.listLabel.planReview") : Tpe(be, pt),
-        description: pt(
+        label: be === "plan" && I ? mt("mode.listLabel.planReview") : Tpe(be, mt),
+        description: mt(
           be === "plan" && I ? "mode.desc.planReview" : `mode.desc.${be}`
         ),
         icon: /* @__PURE__ */ o(ng, { mode: be })
       })),
-      [I, pt]
+      [I, mt]
     ), ir = ge(() => {
       if (!ee) return null;
       const be = ee.filter(
-        (lt) => ppe.has(lt)
+        (at) => ppe.has(at)
       );
       return new Set(be);
     }, [ee]), Us = (be) => ir ? ir.has(be) : !0, ka = Us("approvalMode"), vr = Us("model"), Ur = Us("files") && et, Vo = ge(
@@ -38055,32 +38057,32 @@ const g6 = Ar(
       () => [
         {
           id: "new",
-          label: pt("quickActions.new"),
+          label: mt("quickActions.new"),
           action: { type: "run", command: "/new" }
         },
         {
           id: "resume",
-          label: pt("quickActions.resume"),
+          label: mt("quickActions.resume"),
           action: { type: "run", command: "/resume" }
         },
         {
           id: "delete",
-          label: pt("quickActions.delete"),
+          label: mt("quickActions.delete"),
           action: { type: "run", command: "/delete" }
         },
         {
           id: "branch",
-          label: pt("quickActions.branch"),
+          label: mt("quickActions.branch"),
           action: { type: "run", command: "/branch" }
         },
         {
           id: "rewind",
-          label: pt("quickActions.rewind"),
+          label: mt("quickActions.rewind"),
           action: { type: "run", command: "/rewind" }
         },
         {
           id: "history-search",
-          label: pt("quickActions.historyQuestion"),
+          label: mt("quickActions.historyQuestion"),
           action: {
             type: "key",
             item: {
@@ -38093,69 +38095,69 @@ const g6 = Ar(
         },
         {
           id: "recap",
-          label: pt("quickActions.recap"),
+          label: mt("quickActions.recap"),
           action: { type: "run", command: "/recap" }
         },
         {
           id: "stats",
-          label: pt("quickActions.stats"),
+          label: mt("quickActions.stats"),
           action: { type: "run", command: "/stats" }
         },
         {
           id: "context",
-          label: pt("quickActions.context"),
+          label: mt("quickActions.context"),
           action: { type: "run", command: "/context" }
         },
         {
           id: "status",
-          label: pt("quickActions.status"),
+          label: mt("quickActions.status"),
           action: { type: "run", command: "/status" }
         },
         {
           id: "skills",
-          label: pt("quickActions.skills"),
+          label: mt("quickActions.skills"),
           action: { type: "run", command: "/skills detail" }
         },
         {
           id: "tools",
-          label: pt("quickActions.tools"),
+          label: mt("quickActions.tools"),
           action: { type: "run", command: "/tools desc" }
         },
         {
           id: "agents",
-          label: pt("quickActions.agents"),
+          label: mt("quickActions.agents"),
           action: { type: "run", command: "/agents" }
         },
         {
           id: "mcp",
-          label: pt("quickActions.mcp"),
+          label: mt("quickActions.mcp"),
           action: { type: "run", command: "/mcp" }
         },
         {
           id: "memory",
-          label: pt("quickActions.memory"),
+          label: mt("quickActions.memory"),
           action: { type: "run", command: "/memory" }
         },
         {
           id: "theme",
-          label: pt("quickActions.theme"),
+          label: mt("quickActions.theme"),
           action: { type: "run", command: "/theme" }
         },
         {
           id: "shell",
-          label: ct.shellMode ? pt("quickActions.exitShellMode") : pt("quickActions.shellMode"),
+          label: ct.shellMode ? mt("quickActions.exitShellMode") : mt("quickActions.shellMode"),
           action: { type: "shell" }
         },
         {
           id: "goal",
-          label: pt("quickActions.setGoal"),
+          label: mt("quickActions.setGoal"),
           action: { type: "insert", text: "/goal " }
         }
       ].filter((be) => {
-        const lt = Cpe(be);
-        return !lt || vo(lt);
+        const at = Cpe(be);
+        return !at || vo(at);
       }),
-      [ct.shellMode, vo, pt]
+      [ct.shellMode, vo, mt]
     ), ar = ge(
       () => Q.map((be) => ({
         id: be.id,
@@ -38180,8 +38182,8 @@ ${be.id}`
           be.ctrlKey && be.key === "r" && ct.searchState.openHistorySearch();
           return;
         }
-        const lt = ct.viewRef.current;
-        lt && (lt.focus(), lt.contentDOM.dispatchEvent(
+        const at = ct.viewRef.current;
+        at && (at.focus(), at.contentDOM.dispatchEvent(
           new KeyboardEvent("keydown", {
             ...be,
             bubbles: !0,
@@ -38225,13 +38227,13 @@ ${be.id}`
       handleSearchInput: ma,
       handleSearchCompositionEnd: Go
     } = ct.searchState, Jr = (be) => {
-      const lt = Rt == null ? void 0 : Rt({
+      const at = Rt == null ? void 0 : Rt({
         tag: be,
         placement: "composer",
         readonly: !1
       });
-      if (lt != null)
-        return lt;
+      if (at != null)
+        return at;
       const Ot = gy(be), Tn = by(be), ns = be.kind ? "" : Ot, ds = be.icon ?? Zm(be.kind, it), ko = ds && (bS(ds) || Ym(ds)) ? ds : void 0;
       return !ns && !Tn ? /* @__PURE__ */ o("span", { className: Te.tagLabel, children: be.id }) : /* @__PURE__ */ d(Nt, { children: [
         ko && /* @__PURE__ */ o(
@@ -38245,10 +38247,10 @@ ${be.id}`
         ns && /* @__PURE__ */ o("span", { className: Te.tagLabel, children: ns }),
         Tn && /* @__PURE__ */ o("span", { className: Te.tagValue, children: Tn })
       ] });
-    }, an = x === "plan" && I ? pt("mode.label.planReview") : f6(x, pt), cs = T ? ((nt = Q.find((be) => be.id === T)) == null ? void 0 : nt.label) ?? (T.startsWith("qwen-route:") ? "" : bu(T)) : "", { modelLabel: li, modelLabelReady: Sr } = dpe({
+    }, an = x === "plan" && I ? mt("mode.label.planReview") : f6(x, mt), cs = T ? ((nt = Q.find((be) => be.id === T)) == null ? void 0 : nt.label) ?? (T.startsWith("qwen-route:") ? "" : bu(T)) : "", { modelLabel: li, modelLabelReady: Sr } = dpe({
       currentModelLabel: cs,
       lastConfirmedModelLabel: fi
-    }), pa = !!V, Xr = V ? V.efforts.length > 0 ? pt(`reasoning.effort.${V.effort}`) : pt("reasoning.thinking") : "", no = pa ? `${li} · ${V != null && V.enabled ? Xr : pt("reasoning.thinkingOff")}` : li, lr = no.endsWith(" · ") ? li : no, Ko = ne == null ? void 0 : ne.find(
+    }), pa = !!V, Xr = V ? V.efforts.length > 0 ? mt(`reasoning.effort.${V.effort}`) : mt("reasoning.thinking") : "", no = pa ? `${li} · ${V != null && V.enabled ? Xr : mt("reasoning.thinkingOff")}` : li, lr = no.endsWith(" · ") ? li : no, Ko = ne == null ? void 0 : ne.find(
       (be) => le ? be.cwd === le : be.primary
     ), Ji = (Ko == null ? void 0 : Ko.label) ?? "", ha = !!(ne && we && (ne.length > 1 || ve || _e)), Se = !!(B && Us("workspace")), He = !!($ && Us("gitBranch"));
     vn(() => {
@@ -38258,8 +38260,8 @@ ${be.id}`
     return G(() => {
       X && An(!1);
     }, [X]), vn(() => {
-      const be = tt.current, lt = fn.current, Ot = os.current, Tn = ao.current;
-      if (!be || !lt || !Ot || !Tn)
+      const be = tt.current, at = fn.current, Ot = os.current, Tn = ao.current;
+      if (!be || !at || !Ot || !Tn)
         return;
       const ns = () => {
         const jr = jo.current, cr = (On) => {
@@ -38307,7 +38309,7 @@ ${be.id}`
         ], Mi = ei.reduce(
           (On, Fn) => On + (jr[Fn.id] ? Fn.expansionWidth : 0),
           0
-        ), Ga = lt.scrollWidth, Li = Math.ceil(
+        ), Ga = at.scrollWidth, Li = Math.ceil(
           Number.parseFloat(getComputedStyle(be).columnGap) || 0
         ), Cr = cpe({
           toolbarWidth: Math.floor(be.getBoundingClientRect().width),
@@ -38399,7 +38401,7 @@ ${be.id}`
               (be) => `${be.file.name}: ${Yt(be)}`
             ).join(" — ") }),
             Ks.uploads.map((be) => {
-              const lt = be.status === "pending" || be.status === "uploading", Ot = !!pn && be.status === "done" && !!be.resultPath;
+              const at = be.status === "pending" || be.status === "uploading", Ot = !!pn && be.status === "done" && !!be.resultPath;
               return /* @__PURE__ */ d(
                 "div",
                 {
@@ -38418,7 +38420,7 @@ ${be.id}`
                           workspacePath: be.resultPath
                         }),
                         children: [
-                          lt ? /* @__PURE__ */ o(
+                          at ? /* @__PURE__ */ o(
                             l4,
                             {
                               className: Te.uploadRowSpinner,
@@ -38435,7 +38437,7 @@ ${be.id}`
                       {
                         type: "button",
                         className: Te.uploadRowAction,
-                        "aria-label": pt(lt ? "composer.upload.cancel" : "composer.upload.dismiss"),
+                        "aria-label": mt(at ? "composer.upload.cancel" : "composer.upload.dismiss"),
                         onClick: (Tn) => {
                           Tn.stopPropagation(), Ks.removeUpload(be.id);
                         },
@@ -38491,7 +38493,7 @@ ${be.id}`
                     onClick: (be) => be.stopPropagation(),
                     children: [
                       /* @__PURE__ */ d("div", { className: Te.searchBar, children: [
-                        /* @__PURE__ */ o("span", { className: Te.searchLabel, children: pt("editor.searchLabel") }),
+                        /* @__PURE__ */ o("span", { className: Te.searchLabel, children: mt("editor.searchLabel") }),
                         /* @__PURE__ */ o(
                           "input",
                           {
@@ -38502,31 +38504,31 @@ ${be.id}`
                             onChange: ma,
                             onCompositionEnd: Go,
                             onKeyDown: to,
-                            placeholder: pt("editor.searchPlaceholder")
+                            placeholder: mt("editor.searchPlaceholder")
                           }
                         )
                       ] }),
-                      bi.length > 0 && /* @__PURE__ */ o("div", { className: Te.searchResults, children: bi.map((be, lt) => /* @__PURE__ */ d(
+                      bi.length > 0 && /* @__PURE__ */ o("div", { className: Te.searchResults, children: bi.map((be, at) => /* @__PURE__ */ d(
                         "button",
                         {
                           type: "button",
-                          className: `${Te.searchResult} ${lt === kr ? Te.searchResultActive : ""}`,
+                          className: `${Te.searchResult} ${at === kr ? Te.searchResultActive : ""}`,
                           onMouseDown: (Ot) => {
                             Ot.preventDefault(), wi ? wi(be) : ct.replaceEditorText(be), Ss(!1);
                           },
                           children: [
-                            /* @__PURE__ */ o("span", { className: Te.searchResultMarker, children: lt === kr ? "›" : "" }),
+                            /* @__PURE__ */ o("span", { className: Te.searchResultMarker, children: at === kr ? "›" : "" }),
                             /* @__PURE__ */ o("span", { className: Te.searchResultText, children: be })
                           ]
                         },
-                        `${be}-${lt}`
+                        `${be}-${at}`
                       )) }),
-                      bi.length === 0 && /* @__PURE__ */ o("div", { className: Te.searchEmpty, children: pt("editor.noHistory") })
+                      bi.length === 0 && /* @__PURE__ */ o("div", { className: Te.searchEmpty, children: mt("editor.noHistory") })
                     ]
                   }
                 ),
                 /* @__PURE__ */ d("div", { className: Te.content, children: [
-                  ct.pastedImages.length > 0 && /* @__PURE__ */ o("div", { className: Te.images, "data-web-shell-composer-images": !0, children: ct.pastedImages.map((be, lt) => {
+                  ct.pastedImages.length > 0 && /* @__PURE__ */ o("div", { className: Te.images, "data-web-shell-composer-images": !0, children: ct.pastedImages.map((be, at) => {
                     const Ot = `data:${be.media_type};base64,${be.data}`;
                     return /* @__PURE__ */ d("div", { className: Te.imageThumb, children: [
                       /* @__PURE__ */ o(
@@ -38544,7 +38546,7 @@ ${be.id}`
                           className: Te.imageRemove,
                           disabled: p,
                           onClick: (Tn) => {
-                            Tn.stopPropagation(), !p && ct.removeImage(lt);
+                            Tn.stopPropagation(), !p && ct.removeImage(at);
                           },
                           "aria-label": "Remove image",
                           children: /* @__PURE__ */ o(
@@ -38568,7 +38570,7 @@ ${be.id}`
                           )
                         }
                       )
-                    ] }, lt);
+                    ] }, at);
                   }) }),
                   (ct.composerTags.length > 0 || ct.pastedFiles.length > 0) && /* @__PURE__ */ d(
                     "div",
@@ -38582,14 +38584,14 @@ ${be.id}`
                             delayDuration: 0,
                             disableHoverableContent: !1,
                             children: /* @__PURE__ */ o("div", { className: Te.tags, children: ct.composerTags.map((be) => {
-                              const lt = {
+                              const at = {
                                 tag: be,
                                 placement: "composer",
                                 readonly: !1
                               };
                               let Ot;
                               try {
-                                Ot = Ct == null ? void 0 : Ct(lt);
+                                Ot = Ct == null ? void 0 : Ct(at);
                               } catch (Tn) {
                                 console.warn(
                                   "[WebShell] composer tag tooltip render failed",
@@ -38603,7 +38605,7 @@ ${be.id}`
                                   content: Jr(be),
                                   tooltip: Ot,
                                   onActivate: ln || yh(be) && pn ? (Tn) => jn({
-                                    ...lt,
+                                    ...at,
                                     anchorRect: Tn
                                   }) : void 0,
                                   onRemove: be.removable !== !1 ? () => {
@@ -38616,7 +38618,7 @@ ${be.id}`
                             }) })
                           }
                         ),
-                        ct.pastedFiles.length > 0 && /* @__PURE__ */ o("div", { className: Te.files, children: ct.pastedFiles.map((be, lt) => /* @__PURE__ */ d(
+                        ct.pastedFiles.length > 0 && /* @__PURE__ */ o("div", { className: Te.files, children: ct.pastedFiles.map((be, at) => /* @__PURE__ */ d(
                           "div",
                           {
                             className: `${Te.fileChip}${pn ? ` ${Te.fileChipPreviewable}` : ""}`,
@@ -38655,7 +38657,7 @@ ${be.id}`
                                   className: Te.fileChipRemove,
                                   disabled: p,
                                   onClick: (Ot) => {
-                                    Ot.stopPropagation(), !p && ct.removeFile(lt);
+                                    Ot.stopPropagation(), !p && ct.removeFile(at);
                                   },
                                   "aria-label": `Remove ${be.name}`,
                                   children: /* @__PURE__ */ o(
@@ -38681,7 +38683,7 @@ ${be.id}`
                               )
                             ]
                           },
-                          `${be.name}-${lt}`
+                          `${be.name}-${at}`
                         )) })
                       ]
                     }
@@ -38693,7 +38695,7 @@ ${be.id}`
                       "data-web-shell-upload-drop-overlay": !0,
                       children: [
                         /* @__PURE__ */ o(ig, { "aria-hidden": "true" }),
-                        /* @__PURE__ */ o("span", { children: pt("composer.upload.drop") })
+                        /* @__PURE__ */ o("span", { children: mt("composer.upload.drop") })
                       ]
                     }
                   ),
@@ -38828,7 +38830,7 @@ ${be.id}`
                                     title: Z ?? B,
                                     color: me,
                                     compact: !Ft,
-                                    ariaLabel: pt("workspace.paneLabel", {
+                                    ariaLabel: mt("workspace.paneLabel", {
                                       name: B
                                     })
                                   }
@@ -38858,7 +38860,7 @@ ${be.id}`
                                         "aria-label": m6(
                                           $,
                                           H,
-                                          pt
+                                          mt
                                         ),
                                         children: /* @__PURE__ */ o(
                                           p6,
@@ -38897,7 +38899,7 @@ ${be.id}`
                                             onClick: (be) => {
                                               be.stopPropagation(), ct.closeSlashMenu(), ct.closeAtMenu(), An(!1);
                                             },
-                                            "aria-label": pt("status.mode"),
+                                            "aria-label": mt("status.mode"),
                                             children: [
                                               /* @__PURE__ */ o("span", { className: Te.toolBtnModeIcon, children: /* @__PURE__ */ o(ng, { mode: x }) }),
                                               Pn && /* @__PURE__ */ o("span", { className: Te.toolBtnText, children: an }),
@@ -38926,12 +38928,12 @@ ${be.id}`
                                         tooltip: li,
                                         showCheck: !0,
                                         searchable: !0,
-                                        searchLabel: pt("common.search"),
-                                        noResultsLabel: (be) => pt("model.noMatch", { query: be }),
+                                        searchLabel: mt("common.search"),
+                                        noResultsLabel: (be) => mt("model.noMatch", { query: be }),
                                         submenu: pa ? {
                                           triggerLabel: li,
-                                          triggerAriaLabel: `${pt("model.select")}: ${li}`,
-                                          sectionLabel: pt("model.section")
+                                          triggerAriaLabel: `${mt("model.select")}: ${li}`,
+                                          sectionLabel: mt("model.section")
                                         } : void 0,
                                         header: pa && V ? /* @__PURE__ */ o(
                                           Npe,
@@ -38949,7 +38951,7 @@ ${be.id}`
                                             onClick: (be) => {
                                               be.stopPropagation(), ct.closeSlashMenu(), ct.closeAtMenu(), An(!1);
                                             },
-                                            "aria-label": `${pt("model.select")}: ${lr}`,
+                                            "aria-label": `${mt("model.select")}: ${lr}`,
                                             title: lr,
                                             children: [
                                               /* @__PURE__ */ o("span", { className: Te.toolBtnModelIcon, children: /* @__PURE__ */ o(Lv, {}) }),
@@ -38972,9 +38974,9 @@ ${be.id}`
                                     onClick: (be) => {
                                       be.stopPropagation(), ct.closeSlashMenu(), ct.closeAtMenu(), An(!1), Qt(M ?? ".");
                                     },
-                                    "aria-label": pt("at.files.upload"),
-                                    title: pt("at.files.upload"),
-                                    "data-tooltip": pt("at.files.upload"),
+                                    "aria-label": mt("at.files.upload"),
+                                    title: mt("at.files.upload"),
+                                    "data-tooltip": mt("at.files.upload"),
                                     children: /* @__PURE__ */ o("span", { className: Te.toolBtnIcon, children: /* @__PURE__ */ o(ig, { "aria-hidden": "true" }) })
                                   }
                                 ),
@@ -38999,12 +39001,12 @@ ${be.id}`
                               className: `${Te.toolBtn} ${Te.quickActionsBtn}`,
                               "data-hide-during-mobile-voice": !0,
                               onClick: (be) => {
-                                be.stopPropagation(), ct.closeSlashMenu(), ct.closeAtMenu(), Ke(!1), Bt(!1), An((lt) => !lt);
+                                be.stopPropagation(), ct.closeSlashMenu(), ct.closeAtMenu(), Ke(!1), Bt(!1), An((at) => !at);
                               },
                               "aria-expanded": cn,
-                              "aria-label": pt("quickActions.open"),
-                              title: pt("quickActions.open"),
-                              "data-tooltip": pt("quickActions.open"),
+                              "aria-label": mt("quickActions.open"),
+                              title: mt("quickActions.open"),
+                              "data-tooltip": mt("quickActions.open"),
                               children: /* @__PURE__ */ o("span", { className: Te.toolBtnIcon, children: /* @__PURE__ */ o(_pe, {}) })
                             }
                           ),
@@ -39037,9 +39039,9 @@ ${be.id}`
                                 );
                               },
                               disabled: !ke,
-                              "aria-label": pt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
-                              title: pt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
-                              "data-tooltip": pt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
+                              "aria-label": mt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
+                              title: mt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
+                              "data-tooltip": mt(te === "wide" ? "settings.option.ui.chatWidth.1000" : "settings.option.ui.chatWidth.wide"),
                               children: /* @__PURE__ */ o("span", { className: Te.toolBtnIcon, children: /* @__PURE__ */ o(kpe, { mode: te }) })
                             }
                           ),
@@ -39054,7 +39056,7 @@ ${be.id}`
                                   be.stopPropagation(), oe == null || oe();
                                 },
                                 disabled: !oe,
-                                "aria-label": pt("status.contextUsed", {
+                                "aria-label": mt("status.contextUsed", {
                                   pct: (re / U * 100).toFixed(
                                     1
                                   )
@@ -39079,7 +39081,7 @@ ${be.id}`
                                 target: yt,
                                 statusRevision: St,
                                 onInsert: (be) => {
-                                  const lt = ct.getText(), Ot = lt && !/\s$/.test(lt) ? " " : "";
+                                  const at = ct.getText(), Ot = at && !/\s$/.test(at) ? " " : "";
                                   ct.insertText(`${Ot}${be} `), ct.focus();
                                 }
                               }
@@ -39100,8 +39102,8 @@ ${be.id}`
                                   ct.submitText();
                                 }
                               },
-                              "aria-label": pt(ps ? "common.loading" : Bs ? f ? "stream.cancelArmed" : "stream.cancel" : "editor.send"),
-                              title: u && f ? pt("stream.cancelArmed") : void 0,
+                              "aria-label": mt(ps ? "common.loading" : Bs ? f ? "stream.cancelArmed" : "stream.cancel" : "editor.send"),
+                              title: u && f ? mt("stream.cancelArmed") : void 0,
                               children: ps ? /* @__PURE__ */ o(ype, {}) : Bs ? f ? /* @__PURE__ */ o("span", { className: Te.escLabel, "aria-hidden": "true", children: "Esc" }) : /* @__PURE__ */ o(wpe, {}) : /* @__PURE__ */ o(bpe, {})
                             }
                           ),
@@ -39111,7 +39113,7 @@ ${be.id}`
                               role: "status",
                               "aria-live": "polite",
                               className: Te.srOnly,
-                              children: u && f ? pt("stream.cancelArmed") : ""
+                              children: u && f ? mt("stream.cancelArmed") : ""
                             }
                           )
                         ] })
@@ -39280,8 +39282,8 @@ ${be.id}`
               onOpenChange: (be) => {
                 if (!be) {
                   ut(null), Qn(void 0);
-                  const lt = Ms.current;
-                  Ms.current = void 0, lt == null || lt();
+                  const at = Ms.current;
+                  Ms.current = void 0, at == null || at();
                 }
               },
               children: /* @__PURE__ */ d(
@@ -39293,13 +39295,13 @@ ${be.id}`
                   },
                   children: [
                     /* @__PURE__ */ d(Gc, { children: [
-                      /* @__PURE__ */ o(Qc, { children: pt("composer.dropChoice.title", {
+                      /* @__PURE__ */ o(Qc, { children: mt("composer.dropChoice.title", {
                         count: (Ue == null ? void 0 : Ue.length) ?? 0
                       }) }),
-                      /* @__PURE__ */ o(Ad, { children: pt("composer.dropChoice.description") })
+                      /* @__PURE__ */ o(Ad, { children: mt("composer.dropChoice.description") })
                     ] }),
                     /* @__PURE__ */ d("div", { className: "max-h-32 overflow-auto rounded-lg border bg-background/70 px-3 py-2 text-xs", children: [
-                      Ue == null ? void 0 : Ue.slice(0, Mv).map((be, lt) => /* @__PURE__ */ d(
+                      Ue == null ? void 0 : Ue.slice(0, Mv).map((be, at) => /* @__PURE__ */ d(
                         "div",
                         {
                           className: "flex items-center justify-between gap-3",
@@ -39308,21 +39310,21 @@ ${be.id}`
                             /* @__PURE__ */ o("span", { className: "shrink-0 text-muted-foreground", children: fpe(be.size) })
                           ]
                         },
-                        `${be.name}:${be.size}:${lt}`
+                        `${be.name}:${be.size}:${at}`
                       )),
-                      ((Ue == null ? void 0 : Ue.length) ?? 0) > Mv && /* @__PURE__ */ o("div", { className: "pt-1 text-muted-foreground", children: pt("composer.dropChoice.moreFiles", {
+                      ((Ue == null ? void 0 : Ue.length) ?? 0) > Mv && /* @__PURE__ */ o("div", { className: "pt-1 text-muted-foreground", children: mt("composer.dropChoice.moreFiles", {
                         count: ((Ue == null ? void 0 : Ue.length) ?? 0) - Mv
                       }) })
                     ] }),
                     /* @__PURE__ */ d(Kc, { children: [
-                      /* @__PURE__ */ o(b0, { asChild: !0, children: /* @__PURE__ */ o(Dt, { variant: "outline", "data-drop-action": "cancel", children: pt("composer.dropChoice.cancel") }) }),
+                      /* @__PURE__ */ o(b0, { asChild: !0, children: /* @__PURE__ */ o(Dt, { variant: "outline", "data-drop-action": "cancel", children: mt("composer.dropChoice.cancel") }) }),
                       /* @__PURE__ */ o(
                         Dt,
                         {
                           variant: "outline",
                           "data-drop-action": "upload",
                           onClick: es,
-                          children: pt("composer.dropChoice.upload")
+                          children: mt("composer.dropChoice.upload")
                         }
                       ),
                       /* @__PURE__ */ o(
@@ -39330,7 +39332,7 @@ ${be.id}`
                         {
                           "data-drop-action": "reference",
                           onClick: Xs,
-                          children: pt("composer.dropChoice.reference")
+                          children: mt("composer.dropChoice.reference")
                         }
                       )
                     ] })
@@ -41903,7 +41905,7 @@ function KN({
     () => new Set(Object.keys((t == null ? void 0 : t.mcpServers) ?? {}))
   ), [P, Ae] = S(
     t != null && t.hooks ? JSON.stringify(t.hooks, null, 2) : ""
-  ), [V, q] = S(!1), [ne, le] = S(""), [ce, we] = S(""), [ve, _e] = S(""), [ae, Pe] = S({}), [$e, Ce] = S(!1), [ke, Ee] = S(null), [Xe, mt] = S(!0), [Ve, hn] = S(null), [dn, vt] = S(!1), [qe, Ie] = S(
+  ), [V, q] = S(!1), [ne, le] = S(""), [ce, we] = S(""), [ve, _e] = S(""), [ae, Pe] = S({}), [$e, Ce] = S(!1), [ke, Ee] = S(null), [Xe, pt] = S(!0), [Ve, hn] = S(null), [dn, vt] = S(!1), [qe, Ie] = S(
     () => /* @__PURE__ */ new Set()
   ), [Ge, Je] = S(null), [it, yt] = S(null), St = C({
     description: 0,
@@ -41945,7 +41947,7 @@ function KN({
     let ie = !0;
     return (async () => {
       var he, xe;
-      mt(!0), hn(null);
+      pt(!0), hn(null);
       try {
         if (!(await b(5e3)).ready)
           throw new Error(r("agent.create.tools.preheatFailed"));
@@ -41983,7 +41985,7 @@ function KN({
           je instanceof Error ? je.message : String(je)
         );
       } finally {
-        ie && mt(!1);
+        ie && pt(!1);
       }
     })(), () => {
       ie = !1;
@@ -43951,12 +43953,12 @@ function Cwe({ onMessage: e, onClose: t }) {
   }, [b, _, ve]), ae = ge(() => (x == null ? void 0 : x.steps) ?? [], [x == null ? void 0 : x.steps]), Pe = ae[w], $e = (x == null ? void 0 : x.showAdvancedConfig) === !0, Ce = ge(
     () => Z ? ["thinking", "modality", "image", "video", "audio", "pdf", "context"] : ["thinking", "modality", "context"],
     [Z]
-  ), ke = Ce.indexOf("context"), Ee = Pe === "apiKey" || Pe === "models" || Pe === "baseUrl" && !Array.isArray(x == null ? void 0 : x.baseUrl), [Xe, mt] = S(0), Ve = R(
+  ), ke = Ce.indexOf("context"), Ee = Pe === "apiKey" || Pe === "models" || Pe === "baseUrl" && !Array.isArray(x == null ? void 0 : x.baseUrl), [Xe, pt] = S(0), Ve = R(
     (Me, It = "providers") => {
       var Rt, Ct;
       I(Me), p(It);
       const Oe = ((Rt = Me.protocolOptions) == null ? void 0 : Rt[0]) ?? Me.protocol;
-      $(Oe), typeof Me.baseUrl == "string" ? k(Me.baseUrl) : Array.isArray(Me.baseUrl) ? k(((Ct = Me.baseUrl[0]) == null ? void 0 : Ct.url) ?? "") : k(zf(Oe)), O(""), K(n3(Me)), B(!1), me(!1), se(!0), ee(!0), U(!1), Q(!1), Ae(""), g(0), mt(0), we(null), a(Me.steps.length > 0 ? "step" : "review");
+      $(Oe), typeof Me.baseUrl == "string" ? k(Me.baseUrl) : Array.isArray(Me.baseUrl) ? k(((Ct = Me.baseUrl[0]) == null ? void 0 : Ct.url) ?? "") : k(zf(Oe)), O(""), K(n3(Me)), B(!1), me(!1), se(!0), ee(!0), U(!1), Q(!1), Ae(""), g(0), pt(0), we(null), a(Me.steps.length > 0 ? "step" : "review");
     },
     []
   ), hn = R(() => {
@@ -43977,7 +43979,7 @@ function Cwe({ onMessage: e, onClose: t }) {
       return;
     }
     if (w > 0) {
-      g((Me) => Me - 1), mt(0);
+      g((Me) => Me - 1), pt(0);
       return;
     }
     a(f);
@@ -44048,7 +44050,7 @@ function Cwe({ onMessage: e, onClose: t }) {
         we(n("auth.modelsRequired"));
         return;
       }
-      we(null), w >= ae.length - 1 ? $e ? a("review") : dn() : (g((Me) => Me + 1), mt(0));
+      we(null), w >= ae.length - 1 ? $e ? a("review") : dn() : (g((Me) => Me + 1), pt(0));
     }
   }, [
     N,
@@ -44226,7 +44228,7 @@ function Cwe({ onMessage: e, onClose: t }) {
           (Rt) => Oe.includes(Rt.value)
         ),
         Xe,
-        mt
+        pt
       );
     }
     if (Pe === "baseUrl")
@@ -44237,7 +44239,7 @@ function Cwe({ onMessage: e, onClose: t }) {
           description: Oe.url
         })),
         Xe,
-        mt
+        pt
       ) : /* @__PURE__ */ d(Nt, { children: [
         /* @__PURE__ */ o("div", { className: Eo.text, children: n("auth.baseUrlPrompt") }),
         /* @__PURE__ */ o(
@@ -44357,7 +44359,7 @@ function Cwe({ onMessage: e, onClose: t }) {
       description: n("auth.advanced.contextDesc")
     }), /* @__PURE__ */ d(Nt, { children: [
       /* @__PURE__ */ o("div", { className: Eo.text, children: n("auth.advanced.prompt") }),
-      Je(It, Xe, mt),
+      Je(It, Xe, pt),
       /* @__PURE__ */ o(
         "input",
         {
@@ -44365,7 +44367,7 @@ function Cwe({ onMessage: e, onClose: t }) {
           value: P,
           placeholder: n("common.auto"),
           onChange: (Oe) => Ae(Oe.target.value.replace(/[^0-9]/g, "")),
-          onFocus: () => mt(ke),
+          onFocus: () => pt(ke),
           onKeyDown: (Oe) => {
             Oe.key === "Enter" && (Oe.preventDefault(), Oe.stopPropagation(), vt());
           }
@@ -45333,7 +45335,7 @@ ${St}`;
   }, []), Xe = (qe) => {
     var Ie;
     Ee(qe), (Ie = document.getElementById(`git-dialog-tab-${qe}`)) == null || Ie.focus();
-  }, mt = (qe) => {
+  }, pt = (qe) => {
     if ($e) {
       qe.key === "ArrowLeft" ? (qe.preventDefault(), Xe(f[f.length - 1])) : qe.key === "ArrowRight" || qe.key === "Home" ? (qe.preventDefault(), Xe(f[0])) : qe.key === "End" && qe.preventDefault();
       return;
@@ -45591,7 +45593,7 @@ N/A
               tabIndex: ke === qe && !$e ? 0 : -1,
               className: `${Jn.tab}${ke === qe && !$e ? ` ${Jn.tabActive}` : ""}`,
               onClick: () => Ee(qe),
-              onKeyDown: mt,
+              onKeyDown: pt,
               children: a(r3[qe])
             },
             qe
@@ -45606,7 +45608,7 @@ N/A
               "aria-controls": "git-dialog-panel",
               tabIndex: $e ? 0 : -1,
               className: `${Jn.tab}${$e ? ` ${Jn.tabActive}` : ""}`,
-              onKeyDown: mt,
+              onKeyDown: pt,
               onClick: () => Ee("commit"),
               children: a("gitCommit.title")
             }
@@ -49488,7 +49490,7 @@ function q6({
       return xe;
     },
     [Ce]
-  ), mt = R(
+  ), pt = R(
     (M, W) => {
       var Re;
       const j = T.current, ue = j.filter(
@@ -49527,11 +49529,11 @@ function q6({
         M,
         he === "refreshed"
       );
-      return mt(xe, M), Re;
+      return pt(xe, M), Re;
     },
     [
       Xe,
-      mt,
+      pt,
       Ee,
       p
     ]
@@ -49887,10 +49889,10 @@ function q6({
       if (!he && ((W == null ? void 0 : W.length) ?? 0) === 0 && ((j == null ? void 0 : j.length) ?? 0) === 0)
         return !0;
       const xe = B.current, je = Z.current, et = $.current, ot = W ?? [], ht = j ?? [], Ue = Y1e(M, ie), ut = (Ue == null ? void 0 : Ue.paths.map(J1e)) ?? [], Wt = ot.length > 0 && a && l && ot.every(
-        (pt) => pt.data.length > 0 && pt.media_type.startsWith("image/") && pt.media_type !== "image/*"
+        (mt) => mt.data.length > 0 && mt.media_type.startsWith("image/") && mt.media_type !== "image/*"
       ), Qn = ht.length > 0 && a && l, Ms = ut.length > 0 && a && l && c !== void 0, Ks = !ne.current && q.current && (ot.length === 0 || Wt) && (ht.length === 0 || Qn) && Ue !== void 0 && (ut.length === 0 || Ms) && !H0(he), Qt = Ks && a ? `webui_${typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}` : void 0;
       if (Ks && a && Qt && xe) {
-        const pt = () => k.current(et) && B.current === xe && Z.current === je, Sn = {
+        const mt = () => k.current(et) && B.current === xe && Z.current === je, Sn = {
           id: F.current++,
           sessionId: xe,
           text: (Ue == null ? void 0 : Ue.displayText) ?? he,
@@ -50015,7 +50017,7 @@ function q6({
             const Is = T.current.filter(
               (Mt) => Mt.midTurnMessageId !== Qt
             );
-            if (pt() && V.current === "idle") {
+            if (mt() && V.current === "idle") {
               const Mt = ne.current || _.current, Xn = {
                 ...Rn,
                 midTurnState: void 0,
@@ -50028,20 +50030,20 @@ function q6({
               yt(Xn);
               return;
             }
-            if (T.current = Is, I(Is), !pt() || (await Ve(xe), !pt())) return;
+            if (T.current = Is, I(Is), !mt() || (await Ve(xe), !mt())) return;
             b(
               new Error("Daemon rejected mid-turn message"),
               y("queue.queueFailed")
             );
             return;
           }
-          pt() && (Re == null || Re());
+          mt() && (Re == null || Re());
           const sn = T.current.filter(
             (Is) => Is.midTurnMessageId !== Qt
           );
-          T.current = sn, I(sn), pt() ? await Ve(xe) : (Q.current.delete(Qt), re.current.delete(Qt));
+          T.current = sn, I(sn), mt() ? await Ve(xe) : (Q.current.delete(Qt), re.current.delete(Qt));
         }).catch(async (Xt) => {
-          if (io || await wn(), !pt()) {
+          if (io || await wn(), !mt()) {
             re.current.delete(Qt);
             const Xn = Q.current.delete(Qt);
             io || Xn && (dn([Rn], void 0), b(Xt, y("queue.queueFailed")));
@@ -50056,7 +50058,7 @@ function q6({
             return;
           }
           const sn = await Ve(xe);
-          if (!pt()) {
+          if (!mt()) {
             re.current.delete(Qt), Q.current.delete(Qt);
             return;
           }
@@ -50089,34 +50091,34 @@ function q6({
       };
       if (T.current = [...T.current, jn], I(T.current), ne.current) return !0;
       if (!Ks) {
-        const pt = H.current;
-        return pt && k.current(pt.owner) ? (O.current.add(jn.id), pt.tail = pt.tail.then(
-          () => St(jn, pt.owner)
+        const mt = H.current;
+        return mt && k.current(mt.owner) ? (O.current.add(jn.id), mt.tail = mt.tail.then(
+          () => St(jn, mt.owner)
         ), !0) : (yt(jn), !0);
       }
       const ct = me.current ?? new AbortController();
       return me.current = ct, p.enqueueMidTurnMessage(he, {
         signal: ct.signal
-      }).then((pt) => {
+      }).then((mt) => {
         var io, Ds, Yt;
         if (!k.current(et)) return;
         const Sn = T.current, Rn = Sn.findIndex((wn) => wn.id === jn.id);
         if (Rn === -1 || ((io = Sn[Rn]) == null ? void 0 : io.midTurnState) === void 0 || B.current !== xe) return;
-        if (!pt.accepted) {
+        if (!mt.accepted) {
           kn(jn.id);
           return;
         }
         if (!q.current) {
           const wn = Sn.filter((Xt) => Xt.id !== jn.id);
-          T.current = wn, I(wn), (Ds = jn.onAdmitted) == null || Ds.call(jn), jn.onComplete && pt.messageId && Ce(pt.messageId, jn.onComplete);
+          T.current = wn, I(wn), (Ds = jn.onAdmitted) == null || Ds.call(jn), jn.onComplete && mt.messageId && Ce(mt.messageId, jn.onComplete);
           return;
         }
-        (Yt = jn.onAdmitted) == null || Yt.call(jn), jn.onComplete && pt.messageId && Ce(pt.messageId, jn.onComplete);
+        (Yt = jn.onAdmitted) == null || Yt.call(jn), jn.onComplete && mt.messageId && Ce(mt.messageId, jn.onComplete);
         const js = [...Sn];
         js[Rn] = {
           ...Sn[Rn],
           midTurnState: "queued",
-          midTurnMessageId: pt.messageId
+          midTurnMessageId: mt.messageId
         }, T.current = js, I(js);
       }).catch(() => {
         k.current(et) && B.current === xe && kn(jn.id);
@@ -50430,9 +50432,9 @@ function q6({
     [Ct, Rt, y]
   ), Ns = R(
     async (M) => {
-      var jn, ct, pt, Sn, Rn, js, io, Ds;
+      var jn, ct, mt, Sn, Rn, js, io, Ds;
       const W = T.current.find((Yt) => Yt.id === M);
-      if (!i || !q.current || !W || W.serverState !== void 0 || W.serverPromptId !== void 0 || W.midTurnState !== void 0 || W.isEditing || W.isRemoving || W.isInserting || (((jn = W.images) == null ? void 0 : jn.length) ?? 0) > 0 || (((ct = W.files) == null ? void 0 : ct.length) ?? 0) > 0 || (((pt = W.inputAnnotations) == null ? void 0 : pt.length) ?? 0) > 0 || H0(W.text))
+      if (!i || !q.current || !W || W.serverState !== void 0 || W.serverPromptId !== void 0 || W.midTurnState !== void 0 || W.isEditing || W.isRemoving || W.isInserting || (((jn = W.images) == null ? void 0 : jn.length) ?? 0) > 0 || (((ct = W.files) == null ? void 0 : ct.length) ?? 0) > 0 || (((mt = W.inputAnnotations) == null ? void 0 : mt.length) ?? 0) > 0 || H0(W.text))
         return;
       const j = a ? `webui_${typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}` : void 0, ue = W.sessionId ?? B.current, ie = jv(
         Z.current,
@@ -52118,7 +52120,7 @@ function J6({
     const it = K.current ?? 0;
     it === Y.options.length ? (yt = H.current) == null || yt.focus() : (St = O.current[it]) == null || St.focus();
   }, [Y, c, r, e.id]), l.length === 0) return null;
-  const Xe = Math.min(c, l.length - 1), mt = c === l.length - 1, Ve = l.length === 1, hn = au(g[c]), dn = Y !== void 0 && !v && m === Y.options.length && !hn, vt = a(v && !hn ? "askUser.shortcuts.inputEmpty" : dn ? ee ? "askUser.shortcuts.customTriggerMulti" : "askUser.shortcuts.customTrigger" : v ? Ve ? "askUser.shortcuts.inputSingle" : mt ? "askUser.shortcuts.inputFinal" : "askUser.shortcuts.inputNext" : ee ? Ve ? "askUser.shortcuts.multiSingle" : mt ? "askUser.shortcuts.multiFinal" : "askUser.shortcuts.multiNext" : Ve ? "askUser.shortcuts.optionsSingle" : mt ? "askUser.shortcuts.optionsFinal" : "askUser.shortcuts.optionsNext"), qe = c > 0 && !v ? `${a("askUser.shortcuts.previous")} · ${vt}` : vt;
+  const Xe = Math.min(c, l.length - 1), pt = c === l.length - 1, Ve = l.length === 1, hn = au(g[c]), dn = Y !== void 0 && !v && m === Y.options.length && !hn, vt = a(v && !hn ? "askUser.shortcuts.inputEmpty" : dn ? ee ? "askUser.shortcuts.customTriggerMulti" : "askUser.shortcuts.customTrigger" : v ? Ve ? "askUser.shortcuts.inputSingle" : pt ? "askUser.shortcuts.inputFinal" : "askUser.shortcuts.inputNext" : ee ? Ve ? "askUser.shortcuts.multiSingle" : pt ? "askUser.shortcuts.multiFinal" : "askUser.shortcuts.multiNext" : Ve ? "askUser.shortcuts.optionsSingle" : pt ? "askUser.shortcuts.optionsFinal" : "askUser.shortcuts.optionsNext"), qe = c > 0 && !v ? `${a("askUser.shortcuts.previous")} · ${vt}` : vt;
   return /* @__PURE__ */ d(
     "div",
     {
@@ -52980,12 +52982,12 @@ function uE({
   Ce.current = re;
   const ke = k.workspaceCwd && t && k.workspaceCwd !== t ? void 0 : k.workspaceCwd ?? t, Ee = C(re), Xe = C(
     re !== "idle" ? k.sessionId : void 0
-  ), mt = C(
+  ), pt = C(
     re !== "idle" ? ke : void 0
   );
   G(() => {
     const xt = Ee.current;
-    Ee.current = re, re !== "idle" && (xt === "idle" || Xe.current === void 0) ? (Xe.current = k.sessionId, mt.current = ke) : re !== "idle" && k.sessionId === Xe.current && mt.current === void 0 && (mt.current = ke), xt !== "idle" && re === "idle" && k.sessionId && k.sessionId === Xe.current && ke && ke === mt.current && y && F.turnCompleted(
+    Ee.current = re, re !== "idle" && (xt === "idle" || Xe.current === void 0) ? (Xe.current = k.sessionId, pt.current = ke) : re !== "idle" && k.sessionId === Xe.current && pt.current === void 0 && (pt.current = ke), xt !== "idle" && re === "idle" && k.sessionId && k.sessionId === Xe.current && ke && ke === pt.current && y && F.turnCompleted(
       ke,
       k.sessionId
     );
@@ -53154,7 +53156,7 @@ function uE({
       }
     },
     [N, O, $]
-  ), pt = R(
+  ), mt = R(
     (xt) => {
       const tt = O.capture();
       ct(xt).catch((fn) => {
@@ -53648,9 +53650,9 @@ function uE({
                       onEdit: () => {
                         ne(null), V(!0);
                       },
-                      onPause: () => pt("pause"),
-                      onResume: () => pt("resume"),
-                      onClear: () => pt("clear")
+                      onPause: () => mt("pause"),
+                      onResume: () => mt("resume"),
+                      onClear: () => mt("clear")
                     }
                   )
                 ]
@@ -58055,7 +58057,7 @@ function L5e({
     null
   ), [q, ne] = S(
     []
-  ), [le, ce] = S(!1), [we, ve] = S(null), [_e, ae] = S(null), Pe = C(null), $e = C(null), [Ce, ke] = S(null), [Ee, Xe] = S({}), [mt, Ve] = S(null), [hn, dn] = S(() => Date.now()), vt = C(!0), qe = C(0), Ie = C(0);
+  ), [le, ce] = S(!1), [we, ve] = S(null), [_e, ae] = S(null), Pe = C(null), $e = C(null), [Ce, ke] = S(null), [Ee, Xe] = S({}), [pt, Ve] = S(null), [hn, dn] = S(() => Date.now()), vt = C(!0), qe = C(0), Ie = C(0);
   G(() => (vt.current = !0, () => {
     vt.current = !1;
   }), []);
@@ -58769,7 +58771,7 @@ function L5e({
                   {
                     type: "button",
                     className: dt.runsToggle,
-                    "aria-expanded": mt === lu(M),
+                    "aria-expanded": pt === lu(M),
                     onClick: () => Ve(
                       (ue) => ue === lu(M) ? null : lu(M)
                     ),
@@ -58780,7 +58782,7 @@ function L5e({
                 )
               )
             ] }),
-            mt === lu(M) && M.runs.length > 0 && /* @__PURE__ */ o("ul", { className: dt.runsList, children: [...M.runs].reverse().map((ue, ie) => /* @__PURE__ */ o("li", { className: dt.runsItem, children: w5e(ue, c) }, `${ue.at}-${ie}`)) })
+            pt === lu(M) && M.runs.length > 0 && /* @__PURE__ */ o("ul", { className: dt.runsList, children: [...M.runs].reverse().map((ue, ie) => /* @__PURE__ */ o("li", { className: dt.runsItem, children: w5e(ue, c) }, `${ue.at}-${ie}`)) })
           ]
         },
         lu(M)
@@ -59373,7 +59375,7 @@ function TE({
   initialFocusRef: t,
   embedded: n
 }) {
-  const { t: s } = Qe(), r = Yi(), i = yr(), a = Eu(), l = Z0(), [c, u] = S([]), [m, f] = S(null), [p, w] = S(""), [g, b] = S({}), [y, _] = S(!1), [v, x] = S(null), [I, T] = S(null), [$, E] = S(null), [k, N] = S("info"), [O, H] = S(null), [K, F] = S(null), [B, Z] = S(!1), [me, te] = S(null), [se, Y] = S(!1), [ee, re] = S("source"), [U, oe] = S(""), [Q, P] = S(null), [Ae, V] = S(!1), [q, ne] = S(null), [le, ce] = S(null), we = C(null), [ve, _e] = S(""), [ae, Pe] = S(""), [$e, Ce] = S(!1), [ke, Ee] = S(!1), Xe = C(!1), mt = C(null), Ve = C(null), hn = C(/* @__PURE__ */ new Map()), dn = C(null), vt = C(null), [qe, Ie] = S(null), Ge = R((W) => {
+  const { t: s } = Qe(), r = Yi(), i = yr(), a = Eu(), l = Z0(), [c, u] = S([]), [m, f] = S(null), [p, w] = S(""), [g, b] = S({}), [y, _] = S(!1), [v, x] = S(null), [I, T] = S(null), [$, E] = S(null), [k, N] = S("info"), [O, H] = S(null), [K, F] = S(null), [B, Z] = S(!1), [me, te] = S(null), [se, Y] = S(!1), [ee, re] = S("source"), [U, oe] = S(""), [Q, P] = S(null), [Ae, V] = S(!1), [q, ne] = S(null), [le, ce] = S(null), we = C(null), [ve, _e] = S(""), [ae, Pe] = S(""), [$e, Ce] = S(!1), [ke, Ee] = S(!1), Xe = C(!1), pt = C(null), Ve = C(null), hn = C(/* @__PURE__ */ new Map()), dn = C(null), vt = C(null), [qe, Ie] = S(null), Ge = R((W) => {
     W && Ve.current !== W || (Ve.current = null, we.current = null, ce(null), _e(""), Pe(""));
   }, []), Je = R(
     (W, j, ue) => {
@@ -59400,7 +59402,7 @@ function TE({
           } : ot;
         });
         u((ot) => {
-          const ht = mt.current;
+          const ht = pt.current;
           if (!ht || he.some(
             (ut) => ut.name === ht
           ))
@@ -59410,7 +59412,7 @@ function TE({
           );
           return Ue ? [...he, Ue] : he;
         }), W || (H(null), N((xe = ue.errors) != null && xe[0] ? "error" : "info"), E(((et = (je = ue.errors) == null ? void 0 : je[0]) == null ? void 0 : et.error) ?? null)), f(
-          (ot) => ot && mt.current === ot ? ot : z5e(ot, he)
+          (ot) => ot && pt.current === ot ? ot : z5e(ot, he)
         );
       }).catch((ue) => {
         W || (H(null), N("error"), E(ue instanceof Error ? ue.message : String(ue)));
@@ -59436,7 +59438,7 @@ function TE({
         const xe = Re.find(
           (je) => je.operation !== "install"
         );
-        xe && (Xe.current = !0, xe.operation === "uninstall" && (mt.current = xe.name ?? "extension"), Ie(
+        xe && (Xe.current = !0, xe.operation === "uninstall" && (pt.current = xe.name ?? "extension"), Ie(
           (je) => je ?? {
             operationId: xe.operationId,
             name: xe.name ?? "extension",
@@ -59548,11 +59550,11 @@ function TE({
             he.operationId,
             he.interaction,
             "mutation"
-          ), j = setTimeout(() => void ie(), 5e3)) : (N("error"), E(s("extensions.manage.operationFailed")), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, qe.operation === "uninstall" && (mt.current = null, it(!0)));
+          ), j = setTimeout(() => void ie(), 5e3)) : (N("error"), E(s("extensions.manage.operationFailed")), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, qe.operation === "uninstall" && (pt.current = null, it(!0)));
           return;
         }
         if (he.status === "failed") {
-          N("error"), E(he.error ?? s("extensions.manage.operationFailed")), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, he.operation === "uninstall" && (mt.current = null, it(!0));
+          N("error"), E(he.error ?? s("extensions.manage.operationFailed")), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, he.operation === "uninstall" && (pt.current = null, it(!0));
           return;
         }
         if (he.status === "succeeded" || he.status === "succeeded_with_refresh_error") {
@@ -59566,7 +59568,7 @@ function TE({
               qe.name,
               s
             )
-          )), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, he.operation === "uninstall" && (mt.current = null, H(null), f(null)), he.operation === "update" && b((xe) => {
+          )), Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, he.operation === "uninstall" && (pt.current = null, H(null), f(null)), he.operation === "update" && b((xe) => {
             const je = { ...xe };
             return delete je[qe.name], je;
           }), it(!0);
@@ -59578,7 +59580,7 @@ function TE({
       } catch (he) {
         if (W) return;
         if (N("error"), E(he instanceof Error ? he.message : String(he)), he instanceof Su && he.status === 404) {
-          Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, qe.operation === "uninstall" && (mt.current = null, it(!0));
+          Ge(qe.operationId), Ie(null), T(null), Xe.current = !1, qe.operation === "uninstall" && (pt.current = null, it(!0));
           return;
         }
         j = setTimeout(() => void ie(), ue), ue = Math.min(ue * 2, 3e4);
@@ -59632,7 +59634,7 @@ function TE({
       const ie = r.clientId;
       if (!ke || q || qe || v || Xe.current)
         return !1;
-      Xe.current = !0, ue.operation === "uninstall" && (mt.current = W), T(W), H(m === W ? W : null), N("progress"), E(ue.startMessage ?? null);
+      Xe.current = !0, ue.operation === "uninstall" && (pt.current = W), T(W), H(m === W ? W : null), N("progress"), E(ue.startMessage ?? null);
       let Re = !1;
       return j(ie).then((he) => {
         const xe = he && typeof he == "object" && "operationId" in he && typeof he.operationId == "string" ? he.operationId : void 0;
@@ -59648,7 +59650,7 @@ function TE({
       }).catch((he) => {
         N("error"), E(he instanceof Error ? he.message : String(he));
       }).finally(() => {
-        Re || (Xe.current = !1, T(null), ue.operation === "uninstall" && (mt.current = null), it(!0));
+        Re || (Xe.current = !1, T(null), ue.operation === "uninstall" && (pt.current = null), it(!0));
       }), !0;
     },
     [
@@ -60495,10 +60497,10 @@ function IE({
       ke.current && K(!1);
     }));
   }, [Xe]);
-  const mt = ge(
+  const pt = ge(
     () => (l.servers ?? []).filter(j5e),
     [l.servers]
-  ), Ve = mt.find((j) => j.name === w) ?? null, hn = Ve ? ((ms = u[Ve.name]) == null ? void 0 : ms.tools) ?? [] : [], dn = Ve ? ((ls = f[Ve.name]) == null ? void 0 : ls.resources) ?? [] : [], vt = hn.find((j) => j.name === b) ?? null, qe = dn.find(
+  ), Ve = pt.find((j) => j.name === w) ?? null, hn = Ve ? ((ms = u[Ve.name]) == null ? void 0 : ms.tools) ?? [] : [], dn = Ve ? ((ls = f[Ve.name]) == null ? void 0 : ls.resources) ?? [] : [], vt = hn.find((j) => j.name === b) ?? null, qe = dn.find(
     (j) => j.uri === _
   ) ?? null;
   G(() => {
@@ -60506,12 +60508,12 @@ function IE({
   }, [n, Ve]);
   const Ie = ge(() => {
     const j = T.trim().toLowerCase();
-    return mt.filter((ue) => {
+    return pt.filter((ue) => {
       var he, xe;
       const ie = E === "all" || r0(ue) === E, Re = !j || ue.name.toLowerCase().includes(j) || ((he = ue.description) == null ? void 0 : he.toLowerCase().includes(j)) || ((xe = ue.extensionName) == null ? void 0 : xe.toLowerCase().includes(j));
       return ie && !!Re;
     });
-  }, [T, mt, E]), Ge = R(
+  }, [T, pt, E]), Ge = R(
     async (j) => {
       const ue = [], [ie, Re] = await Promise.allSettled([
         i.loadTools(j.name),
@@ -61254,7 +61256,7 @@ function IE({
       ln
     ] });
   }
-  const Ns = mt.filter(
+  const Ns = pt.filter(
     (j) => !j.disabled && j.mcpStatus === "connecting"
   ).length, Kn = [
     { value: "all", label: s("mcp.source.all") },
@@ -61268,7 +61270,7 @@ function IE({
       /* @__PURE__ */ d("div", { className: "flex items-start justify-between gap-4", children: [
         /* @__PURE__ */ d("div", { children: [
           /* @__PURE__ */ o("h1", { className: "text-xl font-semibold text-balance", children: s("mcp.title") }),
-          /* @__PURE__ */ o("p", { className: "mt-1 text-sm text-muted-foreground tabular-nums", children: s("mcp.servers", { count: mt.length }) })
+          /* @__PURE__ */ o("p", { className: "mt-1 text-sm text-muted-foreground tabular-nums", children: s("mcp.servers", { count: pt.length }) })
         ] }),
         /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
           /* @__PURE__ */ d(
@@ -62483,7 +62485,7 @@ function uRe({
                 {
                   id: `${ne}-${$e.value}`,
                   value: ae[$e.value] ?? "",
-                  onChange: (mt) => Pe($e.value, mt.target.value)
+                  onChange: (pt) => Pe($e.value, pt.target.value)
                 }
               )
             ] }, $e.value);
@@ -62987,8 +62989,8 @@ function o6e({
           const Xe = Ee[Ce];
           if ((Xe == null ? void 0 : Xe.name) !== ae.name || Xe.action !== Pe)
             return Ee;
-          const mt = { ...Ee };
-          return delete mt[Ce], mt;
+          const pt = { ...Ee };
+          return delete pt[Ce], pt;
         });
       }
     },
@@ -66381,7 +66383,7 @@ function pI({
     () => mg(e.id)
   ), [V, q] = S(
     () => ePe(e.id)
-  ), [ne, le] = S(!1), [ce, we] = S(!1), [ve, _e] = S(), [ae, Pe] = S(!1), $e = C(0), { t: Ce } = Qe(), ke = x ?? P, Ee = !e.primary && !e.trusted, Xe = e.primary && !e.trusted, mt = v.trim().length > 0;
+  ), [ne, le] = S(!1), [ce, we] = S(!1), [ve, _e] = S(), [ae, Pe] = S(!1), $e = C(0), { t: Ce } = Qe(), ke = x ?? P, Ee = !e.primary && !e.trusted, Xe = e.primary && !e.trusted, pt = v.trim().length > 0;
   G(() => {
     x === void 0 && Ae(mg(e.id));
   }, [x, e.id]), G(() => {
@@ -66480,7 +66482,7 @@ function pI({
       $e.current += 1, Q(void 0);
       return;
     }
-    if (!ke && !mt) return;
+    if (!ke && !pt) return;
     pn();
     const W = setInterval(() => {
       document.visibilityState === "visible" && pn();
@@ -66494,7 +66496,7 @@ function pI({
     Ee,
     s,
     $,
-    mt
+    pt
   ]);
   const Me = B1(e.cwd) ? e.cwd : void 0, It = !!Y, Oe = C(!1), Rt = R(async () => {
     if (!(!It || !e.trusted || !Me))
@@ -66529,7 +66531,7 @@ function pI({
   const Ct = ge(() => {
     const W = v.trim().toLowerCase();
     return kn.map((j) => (N == null ? void 0 : N(j)) ?? j).filter((j) => y && !y.has(j.sessionId) || te && j.isPinned ? !1 : W ? (j.displayName || "").toLowerCase().includes(W) || j.sessionId.toLowerCase().includes(W) || Jg(j, W) : !0);
-  }, [te, N, v, kn, y]), ln = mt || ce || !se ? Ct : Ct.slice(0, gh), Ns = ge(() => {
+  }, [te, N, v, kn, y]), ln = pt || ce || !se ? Ct : Ct.slice(0, gh), Ns = ge(() => {
     if (!u || g || re.length === 0)
       return null;
     const W = /* @__PURE__ */ new Set();
@@ -66649,7 +66651,7 @@ function pI({
         id: W.id,
         label: W.label,
         count: W.sessions.length,
-        limitSessions: se && !mt,
+        limitSessions: se && !pt,
         expanded: !V.has(W.id),
         onToggle: () => {
           q((j) => {
@@ -66667,7 +66669,7 @@ function pI({
           id: `group:${W.id}`,
           label: W.name,
           count: j.length,
-          limitSessions: se && !mt,
+          limitSessions: se && !pt,
           color: W.color,
           expanded: !V.has(W.id),
           onToggle: () => {
@@ -66691,7 +66693,7 @@ function pI({
           id: "ungrouped",
           label: _,
           count: Ns.ungrouped.length,
-          limitSessions: se && !mt,
+          limitSessions: se && !pt,
           expanded: !V.has("ungrouped"),
           onToggle: () => {
             q((W) => {
@@ -66738,7 +66740,7 @@ function pI({
           W.sessionId
         ) : ie;
       }),
-      se && !mt && !ce && Ct.length > gh && /* @__PURE__ */ o(
+      se && !pt && !ce && Ct.length > gh && /* @__PURE__ */ o(
         "button",
         {
           type: "button",
@@ -67282,7 +67284,7 @@ function ILe({
       (re == null ? void 0 : re.inlineItems) ?? wLe
     ),
     [re == null ? void 0 : re.inlineItems]
-  ), $e = B !== !1 && !(I && ((B == null ? void 0 : B.hideWhenCompact) ?? !0)), Ce = !!((Wd = (Wu = V.capabilities) == null ? void 0 : Wu.features) != null && Wd.includes(oS)), ke = !!((Fi = (Uh = V.capabilities) == null ? void 0 : Uh.features) != null && Fi.includes("session_source_metadata")), [Ee, Xe] = S("default"), mt = ee ? "default" : Ee, Ve = ke ? mt : void 0, hn = !!(Ve === "channel" && ((Hu = le.capabilities) != null && Hu.features.includes("channel_management"))), {
+  ), $e = B !== !1 && !(I && ((B == null ? void 0 : B.hideWhenCompact) ?? !0)), Ce = !!((Wd = (Wu = V.capabilities) == null ? void 0 : Wu.features) != null && Wd.includes(oS)), ke = !!((Fi = (Uh = V.capabilities) == null ? void 0 : Uh.features) != null && Fi.includes("session_source_metadata")), [Ee, Xe] = S("default"), pt = ee ? "default" : Ee, Ve = ke ? pt : void 0, hn = !!(Ve === "channel" && ((Hu = le.capabilities) != null && Hu.features.includes("channel_management"))), {
     data: dn,
     catalog: vt,
     channels: qe,
@@ -67348,10 +67350,10 @@ function ILe({
     archiveState: "active",
     ...Ve ? { sourceType: Ve } : {},
     ...Ce ? { view: "organized", group: "all" } : {}
-  }), ut = C(xe), Wt = C(mt);
+  }), ut = C(xe), Wt = C(pt);
   G(() => {
-    xe !== void 0 && ut.current !== xe && (ut.current = xe, Wt.current = mt);
-  }, [xe, mt]);
+    xe !== void 0 && ut.current !== xe && (ut.current = xe, Wt.current = pt);
+  }, [xe, pt]);
   const Qn = Ce && Ve !== "channel", { sessions: Ms, data: Ks } = e0({
     autoLoad: St && Qn && !M,
     enabled: Qn && Rt && !Ae,
@@ -67360,7 +67362,7 @@ function ILe({
     ...Ve ? { sourceType: Ve } : {},
     view: "organized",
     group: "pinned"
-  }), [Qt, jn] = S(!1), [ct, pt] = S(!0), [Sn, Rn] = S(() => /* @__PURE__ */ new Map()), {
+  }), [Qt, jn] = S(!1), [ct, mt] = S(!0), [Sn, Rn] = S(() => /* @__PURE__ */ new Map()), {
     sessions: js,
     error: io,
     data: Ds,
@@ -67429,7 +67431,7 @@ function ILe({
   }, []), He = R(
     () => lr.current || ts !== null || ks !== null,
     [ks, ts]
-  ), At = C({ default: null, channel: null }), Ft = C({ default: null, channel: null }), Tt = C(mt), Pn = C(null), Vs = C(
+  ), At = C({ default: null, channel: null }), Ft = C({ default: null, channel: null }), Tt = C(pt), Pn = C(null), Vs = C(
     null
   ), Bs = V.sessionId, ps = !!((up = (ju = V.capabilities) == null ? void 0 : ju.features) != null && up.includes("workspace_runtime_removal")), X = ((mp = (vc = V.capabilities) == null ? void 0 : vc.features) == null ? void 0 : mp.includes("session_export")) ?? !1, pe = ((Vh = (wb = V.capabilities) == null ? void 0 : wb.features) == null ? void 0 : Vh.includes("workspace_session_export")) ?? !1, ze = ((pp = (Gh = V.capabilities) == null ? void 0 : Gh.features) == null ? void 0 : pp.includes(
     "workspace_archived_session_export"
@@ -67466,7 +67468,7 @@ function ILe({
       maxAgeMs: Ae ? 0 : void 0,
       pollIntervalMs: St && (Ae || e) && !ue ? mk : void 0
     }
-  ), lt = ge(
+  ), at = ge(
     () => be.flatMap((D, Ne) => {
       var Be, ft;
       const Fe = (Be = Vn[Ne]) == null ? void 0 : Be.workspaceCwd;
@@ -67478,7 +67480,7 @@ function ILe({
   ), Ot = ge(() => {
     if (!Ae) return ie;
     const D = new Map(
-      lt.map((Ne) => [Ne.sessionId, Ne])
+      at.map((Ne) => [Ne.sessionId, Ne])
     );
     for (const Ne of Y ?? [])
       D.has(Ne.sessionId) || D.set(Ne.sessionId, {
@@ -67492,7 +67494,7 @@ function ILe({
     return [...D.values()];
   }, [
     Y,
-    lt,
+    at,
     ie,
     Ae
   ]), Tn = be.some(
@@ -67967,10 +67969,10 @@ function ILe({
     [ie]
   ), Ka = ge(() => {
     const D = /* @__PURE__ */ new Map();
-    for (const Ne of [...ie, ...lt])
+    for (const Ne of [...ie, ...at])
       D.set(hs(Ne), Ne);
     return [...D.values()];
-  }, [hs, lt, ie]), Od = ge(() => {
+  }, [hs, at, ie]), Od = ge(() => {
     if (Ka.some((D) => D.isWaitingForPermission))
       return "approval";
     if (Ka.some((D) => D.isWaitingForUserQuestion))
@@ -68002,8 +68004,8 @@ function ILe({
     he,
     Ie
   ]), G(() => {
-    if (Tt.current !== mt) {
-      Tt.current = mt;
+    if (Tt.current !== pt) {
+      Tt.current = pt;
       return;
     }
     if (Re || he) return;
@@ -68014,8 +68016,8 @@ function ILe({
         hs(Fe),
         !!Fe.hasActivePrompt
       ])
-    ), Ne = At.current[mt];
-    At.current[mt] = D, Ne !== null && Sr((Fe) => {
+    ), Ne = At.current[pt];
+    At.current[pt] = D, Ne !== null && Sr((Fe) => {
       const Be = new Set(Fe);
       let ft = !1;
       for (const [gt, Jt] of Ne) {
@@ -68032,7 +68034,7 @@ function ILe({
     hs,
     Re,
     Ve,
-    mt,
+    pt,
     ie
   ]), G(() => {
     if (!e || be.length !== Vn.length || be.some(
@@ -68040,14 +68042,14 @@ function ILe({
     ))
       return;
     const D = new Map(
-      lt.filter(
+      at.filter(
         (Fe) => Gf(Fe, Ve)
       ).map((Fe) => [
         hs(Fe),
         !!Fe.hasActivePrompt
       ])
-    ), Ne = Ft.current[mt];
-    Ft.current[mt] = D, Ne !== null && Sr((Fe) => {
+    ), Ne = Ft.current[pt];
+    Ft.current[pt] = D, Ne !== null && Sr((Fe) => {
       const Be = new Set(Fe);
       let ft = !1;
       for (const [gt, Jt] of Ne) {
@@ -68061,10 +68063,10 @@ function ILe({
     nt,
     hs,
     Vn.length,
-    lt,
+    at,
     be,
     Ve,
-    mt
+    pt
   ]);
   const Tl = R(
     async (D) => {
@@ -68895,9 +68897,9 @@ function ILe({
         return;
     } else if (!Ce || !fi || !ko) return;
     const Ne = D.map((Be) => Be.id).filter((Be) => !eo.current.has(Be));
-    if (jo.current[mt]) {
+    if (jo.current[pt]) {
       if (Go.trim() || D.length === 0) return;
-      jo.current[mt] = !1;
+      jo.current[pt] = !1;
       for (const Be of Ne) eo.current.add(Be);
       return;
     }
@@ -68918,7 +68920,7 @@ function ILe({
     Go,
     Ve,
     Xi,
-    mt,
+    pt,
     ko,
     ds,
     Ae
@@ -70050,7 +70052,7 @@ function ILe({
                       Pd,
                       {
                         className: "px-2 pb-2",
-                        value: mt,
+                        value: pt,
                         onValueChange: (D) => Xe(D),
                         children: /* @__PURE__ */ d(
                           $d,
@@ -70078,7 +70080,7 @@ function ILe({
                           className: We.projectsHeaderToggle,
                           type: "button",
                           "aria-expanded": ct,
-                          onClick: () => pt((D) => !D),
+                          onClick: () => mt((D) => !D),
                           children: [
                             /* @__PURE__ */ o("span", { children: P("sidebar.pinnedSessions") }),
                             /* @__PURE__ */ o(xI, { expanded: ct })
@@ -71765,7 +71767,7 @@ function eP({
   composerToolbarActions: ke,
   composerToolbarAdditionalActions: Ee,
   composerPlaceholders: Xe,
-  compactThinking: mt = !1,
+  compactThinking: pt = !1,
   collapseCompletedTurns: Ve = !0,
   markdownTableMode: hn = "basic",
   virtualScrollThreshold: dn,
@@ -71798,8 +71800,8 @@ function eP({
     [ne]
   ), ue = (le == null ? void 0 : le.items) ?? $De, ie = ue.length > 0 && !!(le || P), Re = ue.includes("title"), he = ue.includes("environment"), xe = ue.includes("rightPanel"), je = ue.includes("tokenUsage"), et = (ce == null ? void 0 : ce.items) ?? MDe, ot = (we == null ? void 0 : we.items) ?? LDe, ht = ie && he && (!P || !!le), Ue = ht && ot.includes("environment"), ut = ht && ot.includes("backgroundTasks"), [Wt, Qn] = S(
     () => FDe(j.defaultCollapsed)
-  ), [Ms, Ks] = S(null), [Qt, jn] = S(!1), [ct, pt] = S(!1), Sn = R(() => {
-    jn(!1), pt(!1);
+  ), [Ms, Ks] = S(null), [Qt, jn] = S(!1), [ct, mt] = S(!1), Sn = R(() => {
+    jn(!1), mt(!1);
   }, []), Rn = ek(), js = ek("(min-width: 1001px)"), io = b5e(), Ds = ek("(min-width: 1200px)");
   G(() => {
     j.enabled || Sn();
@@ -71835,7 +71837,7 @@ function eP({
       if (Fc(L) && !(L != null && L.closest("[data-web-shell-composer-editor]")))
         return;
       if (A.preventDefault(), ct || window.matchMedia("(max-width: 760px)").matches) {
-        Qt ? (jn(!1), pt(!1)) : jn(!0);
+        Qt ? (jn(!1), mt(!1)) : jn(!0);
         return;
       }
       const z = !Wt;
@@ -71868,7 +71870,7 @@ function eP({
       renderComposerHeader: oe,
       renderComposerFooter: Q,
       renderFooter: Ae,
-      compactThinking: mt,
+      compactThinking: pt,
       collapseCompletedTurns: Ve,
       markdownTableMode: hn,
       markdown: vt,
@@ -71895,7 +71897,7 @@ function eP({
       oe,
       Q,
       Ae,
-      mt,
+      pt,
       Ve,
       hn,
       vt,
@@ -72132,7 +72134,7 @@ function eP({
   ]);
   const [Bs, ps] = S(
     null
-  ), [X, pe] = S(null), ze = C(1), nt = C(1), qt = C(null), Pt = C(null), xn = C(null), [Vn, be] = S(null), lt = C(de.sessionId), Ot = C(void 0), Tn = C(void 0), ns = C(void 0), [ds, ko] = S(null);
+  ), [X, pe] = S(null), ze = C(1), nt = C(1), qt = C(null), Pt = C(null), xn = C(null), [Vn, be] = S(null), at = C(de.sessionId), Ot = C(void 0), Tn = C(void 0), ns = C(void 0), [ds, ko] = S(null);
   G(() => {
     ds && cs.length > 0 && ko(null);
   }, [cs.length, ds]);
@@ -73614,7 +73616,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
   }, []), Ab = R(() => {
     rd(null), ni("goals");
   }, []), oC = R(() => {
-    j.enabled && (rd(null), ni("chat"), pt(!0), jn(!0));
+    j.enabled && (rd(null), ni("chat"), mt(!0), jn(!0));
   }, [j.enabled]), Yu = R(
     (h) => {
       rd(null), m_((A) => {
@@ -73702,7 +73704,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
     if ($n === "sessions" && rd(null), Es === "split" && (Rb(), ni("chat"), b_.current = !0, !ga)) {
       w_.current = !0;
       const h = Nb.current[0];
-      h && !lt.current && Et.loadSession(h).catch(() => {
+      h && !at.current && Et.loadSession(h).catch(() => {
       });
     }
   }, [
@@ -74497,7 +74499,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
   const E_ = C(p);
   E_.current = p, G(() => {
     var h;
-    lt.current = de.sessionId, (h = qt.current) == null || h.abort(), qt.current = null, ps(null), pe(null), Ju(null), Sf.current = 0;
+    at.current = de.sessionId, (h = qt.current) == null || h.abort(), qt.current = null, ps(null), pe(null), Ju(null), Sf.current = 0;
   }, [de.sessionId, de.workspaceCwd]);
   const EC = R(() => {
     var Le;
@@ -74515,7 +74517,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
       }
     }), Et.recapSession().then(
       (st) => {
-        lt.current !== J || Ut.current.workspaceCwd !== fe || ps({
+        at.current !== J || Ut.current.workspaceCwd !== fe || ps({
           anchorAfterId: z,
           anchorIndex: L,
           message: {
@@ -74528,7 +74530,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
         });
       },
       (st) => {
-        lt.current !== J || Ut.current.workspaceCwd !== fe || (ps(null), !Hw(st) && !jp(st) && console.warn("[web-shell] unhandled recap failure", st));
+        at.current !== J || Ut.current.workspaceCwd !== fe || (ps(null), !Hw(st) && !jp(st) && console.warn("[web-shell] unhandled recap failure", st));
       }
     );
   }, [
@@ -74559,7 +74561,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
         isPending: !0
       }), Et.btwSession(A, { signal: fe.signal }).then(
         (st) => {
-          lt.current !== z || Ut.current.workspaceCwd !== J || qt.current === fe && (qt.current = null, pe({
+          at.current !== z || Ut.current.workspaceCwd !== J || qt.current === fe && (qt.current = null, pe({
             id: L,
             role: "btw",
             question: A,
@@ -74568,7 +74570,7 @@ ${de.sessionId ?? ""}`, A = wp.current.get(h) ?? [];
           }));
         },
         (st) => {
-          lt.current !== z || Ut.current.workspaceCwd !== J || qt.current === fe && (qt.current = null, pe(null), !Hw(st) && !jp(st) && console.warn("[web-shell] unhandled btw failure", st));
+          at.current !== z || Ut.current.workspaceCwd !== J || qt.current === fe && (qt.current = null, pe(null), !Hw(st) && !jp(st) && console.warn("[web-shell] unhandled btw failure", st));
         }
       );
     },
@@ -77771,7 +77773,7 @@ ${L}` : h.text : L;
                       type: "button",
                       className: bt.hamburgerButton,
                       onClick: () => {
-                        pt(!1), jn((h) => !h);
+                        mt(!1), jn((h) => !h);
                       },
                       "aria-label": M("sidebar.toggleMenu"),
                       "aria-expanded": Qt,
@@ -77858,7 +77860,7 @@ ${L}` : h.text : L;
                                   !ie || Si ? bt.hamburgerButtonFloating : void 0
                                 ].filter(Boolean).join(" "),
                                 onClick: () => {
-                                  pt(!1), jn((h) => !h);
+                                  mt(!1), jn((h) => !h);
                                 },
                                 "aria-label": M("sidebar.toggleMenu"),
                                 "aria-expanded": Qt,
