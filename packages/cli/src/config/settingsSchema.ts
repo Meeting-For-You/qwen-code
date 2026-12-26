@@ -3129,9 +3129,10 @@ const SETTINGS_SCHEMA = {
             requiresRestart: true,
             default: undefined as string[] | undefined,
             description:
-              'Exact tool names that AUTO mode approves without the ' +
-              'classifier and without manual confirmation, even when a ' +
-              'permissions.ask rule matches. The ask rule still applies in ' +
+              'Tools that AUTO mode approves without the classifier and ' +
+              'without manual confirmation, even when a permissions.ask ' +
+              'rule matches: exact tool names, or mcp__<server> for every ' +
+              'tool of one MCP server. The ask rule still applies in ' +
               'the other approval modes. permissions.deny still wins.',
             showInDialog: false,
             mergeStrategy: MergeStrategy.UNION,

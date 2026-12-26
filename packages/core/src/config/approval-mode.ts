@@ -66,8 +66,9 @@ export interface AutoModeSettings {
   /** Environment / context lines injected into the classifier's system prompt. */
   environment?: string[];
   /**
-   * Exact tool names that AUTO mode approves without the classifier and
-   * without manual confirmation, even when a `permissions.ask` rule matches.
+   * Tools that AUTO mode approves without the classifier and without manual
+   * confirmation, even when a `permissions.ask` rule matches: exact tool
+   * names, or `mcp__<server>` for every tool of one MCP server.
    * The ask rule keeps applying in every other approval mode, and
    * `permissions.deny` still wins.
    */

@@ -111,15 +111,19 @@ export function isInSafeToolAllowlist(toolName: string): boolean {
 }
 
 /**
- * Returns true when the user opted this exact tool name into AUTO-mode
- * auto-approval via `permissions.autoMode.autoApproveTools`.
+ * Returns true when the user opted this tool into AUTO-mode auto-approval via
+ * `permissions.autoMode.autoApproveTools`, by its exact name or, for MCP
+ * tools, by its server (`mcp__<server>`).
  */
 export function isAutoApprovedByUserSetting(
   toolName: string,
   config: Config,
 ): boolean {
-  return (
-    config.getAutoModeSettings()?.autoApproveTools?.includes(toolName) === true
+  const entries = config.getAutoModeSettings()?.autoApproveTools ?? [];
+  return entries.some(
+    (entry) =>
+      entry === toolName ||
+      (/^mcp__(?:(?!__).)+$/.test(entry) && toolName.startsWith(`${entry}__`)),
   );
 }
 

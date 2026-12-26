@@ -199,7 +199,8 @@ manual approval.
 A `permissions.ask` rule forces manual confirmation in every mode that
 prompts, including Auto. To keep a tool asking in the plain "request
 approval" mode but let Auto sessions run it without a prompt or a classifier
-call, list its exact tool name in `autoApproveTools`:
+call, list its exact tool name in `autoApproveTools`. For an MCP server you
+run yourself, `mcp__<server>` covers all of its tools:
 
 ```json
 {

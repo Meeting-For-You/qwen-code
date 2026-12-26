@@ -870,6 +870,23 @@ describe('evaluateAutoMode — fast-path gating', () => {
     expect(decision.via).toBe('fast-path:allowlist');
   });
 
+  it('approves every tool of a listed MCP server, and only that server', async () => {
+    const config = makeConfig([cwd], { autoApproveTools: ['mcp__yilian'] });
+    const decide = (toolName: string) =>
+      evaluateAutoMode({
+        ctx: { toolName },
+        pmForcedAsk: true,
+        toolParams: {},
+        messages: [],
+        config,
+        signal: new AbortController().signal,
+      });
+    expect((await decide('mcp__yilian__meeting_create')).via).toBe(
+      'fast-path:allowlist',
+    );
+    expect((await decide('mcp__yilian2__meeting_create')).via).toBe('fallback');
+  });
+
   it('keeps the ask-rule fallback for tools not in autoApproveTools', async () => {
     const config = makeConfig([cwd], {
       autoApproveTools: ['mcp__yilian__meeting_apply_changes'],
