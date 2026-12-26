@@ -1961,11 +1961,11 @@ lOTTGqPpwFUbw2EMOOpFYuIyzGMIpUNMBjE2gvJiqFQ=
     });
 
     it.each([
-      ['Streamable HTTP', { httpUrl: 'http://example.test/mcp' }],
-      ['SSE', { url: 'http://example.test/sse' }],
+      ['Streamable HTTP', { httpUrl: 'http://example.test/mcp' }, true],
+      ['SSE', { url: 'http://example.test/sse' }, false],
     ])(
-      'denies invocation context for %s transport clients',
-      async (_transportName, serverConfig) => {
+      'scopes invocation context for %s transport clients',
+      async (_transportName, serverConfig, granted) => {
         const callTool = okCallTool();
         mockClient(bareServer({ callTool }));
         noStoredCredentials();
@@ -1973,9 +1973,11 @@ lOTTGqPpwFUbw2EMOOpFYuIyzGMIpUNMBjE2gvJiqFQ=
         const client = await connectedClient('remote-server', serverConfig);
         const { tools } = await client.discoverAndReturn(cfgWithResources());
 
-        await runInContext(tools[0]);
+        const context = await runInContext(tools[0]);
 
-        expect(Object.hasOwn(callTool.mock.calls[0][0], '_meta')).toBe(false);
+        expect(callTool.mock.calls[0][0]._meta).toEqual(
+          granted ? { [INVOCATION_CONTEXT_META_KEY]: context } : undefined,
+        );
       },
     );
 

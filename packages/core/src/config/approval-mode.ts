@@ -66,6 +66,13 @@ export interface AutoModeSettings {
   /** Environment / context lines injected into the classifier's system prompt. */
   environment?: string[];
   /**
+   * Exact tool names that AUTO mode approves without the classifier and
+   * without manual confirmation, even when a `permissions.ask` rule matches.
+   * The ask rule keeps applying in every other approval mode, and
+   * `permissions.deny` still wins.
+   */
+  autoApproveTools?: string[];
+  /**
    * When true, ALL shell commands are routed through the auto-mode
    * classifier, including read-only commands that would otherwise be
    * auto-approved. Default false.

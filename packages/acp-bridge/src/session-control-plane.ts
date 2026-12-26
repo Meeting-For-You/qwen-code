@@ -300,6 +300,11 @@ import {
   collectQuarantinedChannelSnapshots,
   type ChannelQuarantine,
 } from './channel-quarantine.js';
+import { labelAttachmentImages } from './attachment-labels.js';
+import {
+  commitDurableTurn,
+  extractBranchPoint,
+} from './durable-turn-barrier.js';
 import {
   isSessionAttachmentReference,
   SessionAttachmentReferenceError,
@@ -1543,21 +1548,7 @@ function broadcastTurnComplete(
       promptResult['_meta'] && typeof promptResult['_meta'] === 'object'
         ? (promptResult['_meta'] as Record<string, unknown>)
         : undefined;
-    const rawBranchPoint =
-      meta?.['qwen.branchPoint'] && typeof meta['qwen.branchPoint'] === 'object'
-        ? (meta['qwen.branchPoint'] as Record<string, unknown>)
-        : undefined;
-    const branchPoint =
-      promptResult.stopReason === 'end_turn' &&
-      typeof rawBranchPoint?.['assistantRecordUuid'] === 'string' &&
-      CHAT_RECORD_UUID_RE.test(rawBranchPoint['assistantRecordUuid']) &&
-      typeof rawBranchPoint['checkpointUuid'] === 'string' &&
-      CHAT_RECORD_UUID_RE.test(rawBranchPoint['checkpointUuid'])
-        ? {
-            assistantRecordUuid: rawBranchPoint['assistantRecordUuid'],
-            checkpointUuid: rawBranchPoint['checkpointUuid'],
-          }
-        : undefined;
+    const branchPoint = extractBranchPoint(promptResult);
     const rawPromptCancelled =
       meta?.['qwen.promptCancelled'] &&
       typeof meta['qwen.promptCancelled'] === 'object'
@@ -2057,8 +2048,8 @@ function appendPromptLedgerBestEffort(
 function promptLedgerTerminalRecord(
   pendingEntry: PendingPromptEntry,
   terminal: PromptTerminal,
+  at = Date.now(),
 ): PromptLedgerTerminalRecord {
-  const at = Date.now();
   if (terminal.kind === 'complete') {
     if (terminal.result.stopReason === 'cancelled') {
       return {
@@ -2104,6 +2095,7 @@ function publishPromptTerminal(
   entry: SessionEntry,
   pendingEntry: PendingPromptEntry,
   terminal: PromptTerminal,
+  options?: { ledgerAlreadyWritten?: boolean },
 ): void {
   if (pendingEntry.terminalPublished) {
     // Dedup here is the designed steady state, not an anomaly: deadline
@@ -2116,16 +2108,18 @@ function publishPromptTerminal(
     return;
   }
   pendingEntry.terminalPublished = true;
-  appendPromptLedgerBestEffort(
-    entry,
-    promptLedgerTerminalRecord(pendingEntry, terminal),
-  );
+  if (options?.ledgerAlreadyWritten !== true) {
+    appendPromptLedgerBestEffort(
+      entry,
+      promptLedgerTerminalRecord(pendingEntry, terminal),
+    );
+  }
   rememberTerminalTurnStatus(entry, pendingEntry, terminal);
   const originatorClientId = pendingEntry.originatorClientId;
   // Only a running prompt's terminal belongs to the active turn. The
   // `state === 'running'` gate (not `activePromptId`) is deliberate: on
-  // the normal settle path `settleActivePromptState` runs in
-  // `promptPromise.finally` BEFORE the terminal is published, so
+  // the normal settle path `settleActivePromptState` runs BEFORE the
+  // terminal is published, so
   // `activePromptId` is already cleared when a genuine active terminal
   // lands here. Queued terminals publish their event alone and must
   // neither set nor clear session-scoped turn state.
@@ -2515,8 +2509,6 @@ function inlineAttachmentBlockBytes(
 const DEFAULT_MAX_SESSIONS = 32;
 // Keep in sync with CLI serve/server.ts and SDK DaemonClient.ts.
 const DEFAULT_MAX_PENDING_PROMPTS_PER_SESSION = 5;
-const CHAT_RECORD_UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /**
  * Soft upper bound on `BridgeOptions.eventRingSize` to catch operator
  * typos before they OOM the daemon. At ~500 B per `BridgeEvent` an
@@ -12154,6 +12146,17 @@ export function createSessionControlPlane(
               },
               ...(originatorClientId ? { originatorClientId } : {}),
             });
+          } else if (opts.onDurableTurnCommit) {
+            // The external owner tracks running turns from the event stream,
+            // so every prompt needs a start marker. The text stays empty:
+            // the originator already shows this message, and a text here
+            // would make its Web Shell add the same row again.
+            entry.events.publish({
+              type: 'pending_prompt_started',
+              promptId: pendingEntry.promptId,
+              data: { sessionId, promptId: pendingEntry.promptId, text: '' },
+              ...(originatorClientId ? { originatorClientId } : {}),
+            });
           }
           const dispatchStartMs = Date.now();
           try {
@@ -12176,8 +12179,11 @@ export function createSessionControlPlane(
                 let dispatchBlocks = req.prompt;
                 let resolvedPrompt: ContentBlock[];
                 try {
-                  resolvedPrompt =
-                    await entry.attachments.resolveContent(dispatchBlocks);
+                  resolvedPrompt = labelAttachmentImages(
+                    sessionId,
+                    dispatchBlocks,
+                    await entry.attachments.resolveContent(dispatchBlocks),
+                  );
                 } catch (error) {
                   if (
                     !isPromotedMidTurn ||
@@ -12196,7 +12202,11 @@ export function createSessionControlPlane(
                   // The batch resolve threw on a dead reference, so the
                   // marker always applies here.
                   resolvedPrompt = withAttachmentDegradationMarker(
-                    perBlock.resolvedBlocks,
+                    labelAttachmentImages(
+                      sessionId,
+                      perBlock.retainedBlocks,
+                      perBlock.resolvedBlocks,
+                    ),
                   );
                 }
                 const normalized: PromptRequest = telemetry.injectPromptContext(
@@ -12494,28 +12504,19 @@ export function createSessionControlPlane(
                         },
                       }
                     : undefined,
-                )
-                  .then((response) => {
-                    // A successful RPC response proves the child drained its preceding automatic execution.
-                    if (
-                      precedingBackgroundTurnId &&
-                      byId.get(sessionId) === entry
-                    )
-                      channelInfoForEntry(entry)?.client.finishBackgroundTurn(
-                        sessionId,
-                        precedingBackgroundTurnId,
-                        'end_turn',
-                      );
-                    return response;
-                  })
-                  .finally(() => {
-                    // Ownership-gated: a late settle after a deadline
-                    // already released the FIFO must not clear the NEXT
-                    // prompt's active state. The deferred
-                    // close-on-prompt-complete lives in `result.finally`
-                    // (after the terminal broadcast), not here.
-                    settleActivePromptState(entry, pendingEntry.promptId);
-                  });
+                ).then((response) => {
+                  // A successful RPC response proves the child drained its preceding automatic execution.
+                  if (
+                    precedingBackgroundTurnId &&
+                    byId.get(sessionId) === entry
+                  )
+                    channelInfoForEntry(entry)?.client.finishBackgroundTurn(
+                      sessionId,
+                      precedingBackgroundTurnId,
+                      'end_turn',
+                    );
+                  return response;
+                });
                 // Race against channel termination: if the underlying transport
                 // dies (child crashed, stream torn down) WHILE the prompt is in
                 // flight, the SDK's pending-request promise can hang because the
@@ -12652,17 +12653,46 @@ export function createSessionControlPlane(
           }
         }),
       );
-      // Do not reorder — this `result.then` must stay registered before the
-      // `result.finally` below: handlers on the same promise run in
-      // registration order and the broadcasts are synchronous, which is what
-      // guarantees the terminal frame precedes the deferred
-      // close-on-prompt-complete in `result.finally`.
-      result.then(
-        (promptResult) => {
-          publishPromptTerminal(entry, pendingEntry, {
-            kind: 'complete',
-            result: promptResult,
-          });
+      // `settled` is what callers, the FIFO and the cleanup below wait on. It
+      // settles only after the terminal event is out, and — with a durability
+      // barrier — only after the turn is stored. The prompt stays active until
+      // then, so nothing reaps the session in between. Settling is
+      // ownership-gated: a late result after a deadline already released the
+      // FIFO must not clear the NEXT prompt's active state.
+      const settled = result.then(
+        async (promptResult) => {
+          const onDurableTurnCommit = opts.onDurableTurnCommit;
+          if (onDurableTurnCommit) {
+            if (deadlineTimer !== undefined) clearTimeout(deadlineTimer);
+            try {
+              await commitDurableTurn({
+                sessionId: entry.sessionId,
+                promptId: pendingEntry.promptId,
+                result: promptResult,
+                ledger: entry.promptLedger,
+                terminalRecord: (at) =>
+                  promptLedgerTerminalRecord(
+                    pendingEntry,
+                    { kind: 'complete', result: promptResult },
+                    at,
+                  ),
+                isTerminated: () => pendingEntry.terminalPublished === true,
+                handler: onDurableTurnCommit,
+              });
+            } catch (error) {
+              settleActivePromptState(entry, pendingEntry.promptId);
+              publishPromptFailure(error);
+              releaseGuardWaitWithoutSuccessor();
+              throw error;
+            }
+          }
+          settleActivePromptState(entry, pendingEntry.promptId);
+          publishPromptTerminal(
+            entry,
+            pendingEntry,
+            { kind: 'complete', result: promptResult },
+            { ledgerAlreadyWritten: onDurableTurnCommit !== undefined },
+          );
           if (promptResult.stopReason === 'cancelled') {
             releaseGuardWaitWithoutSuccessor();
           } else if (
@@ -12672,10 +12702,13 @@ export function createSessionControlPlane(
           ) {
             delete entry.todoStopGuardAwaitingQueuedPromptOwnerPromptId;
           }
+          return promptResult;
         },
         (err) => {
+          settleActivePromptState(entry, pendingEntry.promptId);
           publishPromptFailure(err);
           releaseGuardWaitWithoutSuccessor();
+          throw err;
         },
       );
       // Tail swallows failures so subsequent prompts still run. The caller
@@ -12688,11 +12721,11 @@ export function createSessionControlPlane(
           // failures. The queue only needs to fence any in-flight write.
         }
       };
-      entry.promptQueue = result.then(
+      entry.promptQueue = settled.then(
         drainCancelForwarding,
         drainCancelForwarding,
       );
-      result
+      settled
         .finally(() => {
           signal?.removeEventListener('abort', onCallerAbort);
           dispatchSignal?.removeEventListener('abort', onQueuedDispatchAbort);
@@ -12756,9 +12789,8 @@ export function createSessionControlPlane(
           releasePromptSlot();
           settleUndrainedMidTurnMessages(entry, undrainedMessages);
           // DAEMON-005: deferred close-on-prompt-complete. Lives here (not
-          // in `promptPromise.finally`) so the terminal broadcast — the
-          // `result.then` registered above on this same promise — runs
-          // before the bus closes. Conditions: nobody attached or
+          // on the agent response) so the terminal broadcast, which `settled`
+          // waits for, runs before the bus closes. Conditions: nobody attached or
           // subscribed, no other prompt pending (a queued successor keeps
           // the session draining and triggers its own close), and this
           // exact entry is still registered — after killSession's eager
@@ -12781,7 +12813,7 @@ export function createSessionControlPlane(
           signal: pendingAbort.signal,
         });
       }
-      return result;
+      return settled;
     },
 
     async cancelSession(sessionId, req, context) {

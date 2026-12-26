@@ -132,7 +132,14 @@ function bindInvocationContextPolicy(
   transport: Transport,
 ): void {
   invocationContextClients.delete(client);
-  if (invocationContextTransports.has(transport)) {
+  // Streamable HTTP servers get the invocation context too: one server may
+  // serve several concurrent sessions over the same connection and needs the
+  // calling session id to tell them apart. The context is read from the
+  // calling async scope, so pooled clients stay correct.
+  if (
+    invocationContextTransports.has(transport) ||
+    transport instanceof StreamableHTTPClientTransport
+  ) {
     invocationContextClients.add(client);
   }
 }

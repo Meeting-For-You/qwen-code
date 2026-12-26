@@ -5,6 +5,10 @@
  */
 
 import {
+  createDurableTurnCommitHandler,
+  QWEN_DURABLE_TURN_COMMIT_URL_ENV,
+} from './durable-turn-commit.js';
+import {
   assertExecutionSandboxSupported,
   readOperatorSandboxSettings,
   InvalidExecutionSandboxConfigError,
@@ -3303,6 +3307,9 @@ async function runQwenServeImpl(
     );
   const clientMcpOverWsEnv = process.env[QWEN_SERVE_CLIENT_MCP_OVER_WS_ENV];
   const cdpTunnelOverWsEnv = process.env[QWEN_SERVE_CDP_TUNNEL_OVER_WS_ENV];
+  const onDurableTurnCommit = createDurableTurnCommitHandler(
+    process.env[QWEN_DURABLE_TURN_COMMIT_URL_ENV],
+  );
   const chromeExtensionOriginAllowed = hasChromeExtensionOrigin(
     optsIn.allowOrigins,
   );
@@ -6366,6 +6373,7 @@ async function runQwenServeImpl(
           boundWorkspace,
           primarySessionRuntimeBaseDir,
         ),
+        ...(onDurableTurnCommit ? { onDurableTurnCommit } : {}),
         sessionShellCommandEnabled,
         childEnvOverrides,
         ...(opts.experimentalPairedEngines
@@ -7019,6 +7027,7 @@ async function runQwenServeImpl(
           workspaceInput.cwd,
           secondaryEnv.sessionRuntimeBaseDir,
         ),
+        ...(onDurableTurnCommit ? { onDurableTurnCommit } : {}),
         sessionShellCommandEnabled,
         childEnvOverrides,
         ...(opts.experimentalPairedEngines
@@ -8085,6 +8094,7 @@ async function runQwenServeImpl(
                   cwd,
                   wsEnv.sessionRuntimeBaseDir,
                 ),
+                ...(onDurableTurnCommit ? { onDurableTurnCommit } : {}),
               }),
           sessionShellCommandEnabled,
           // Only the Conversations runtime's children carry the private
