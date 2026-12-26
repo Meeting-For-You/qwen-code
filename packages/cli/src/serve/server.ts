@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { isSessionGenerationEnabledByEnv } from './capabilities.js';
 import { mountMemoryImportRoutes } from './memory-import.js';
 
 import express from 'express';
@@ -1315,6 +1316,7 @@ export function createServeApp(
       sessionGenerationAvailable: () => {
         const runtimes = workspaceRegistry.listAll();
         return (
+          isSessionGenerationEnabledByEnv(process.env) &&
           runtimes.length > 0 &&
           runtimes.every(
             (runtime) => runtime.bridge.generateSessionContent !== undefined,

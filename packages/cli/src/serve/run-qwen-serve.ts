@@ -189,6 +189,7 @@ import {
 import {
   getAdvertisedServeFeatures,
   getServeProtocolVersions,
+  isSessionGenerationEnabledByEnv,
   isSessionPrRefreshEnabledByEnv,
   SERVE_CAPABILITY_REGISTRY,
 } from './capabilities.js';
@@ -2137,7 +2138,7 @@ function currentServeFeaturesForRunQwenServe(
     userSkillActivationAvailable: true,
     sessionShellCommandEnabled,
     sessionArtifactsPersistenceAvailable,
-    sessionGenerationAvailable: true,
+    sessionGenerationAvailable: isSessionGenerationEnabledByEnv(env),
     sessionBtwStreamAvailable: true,
     currentSessionSchedulingAvailable,
     workspaceGenerationAvailable: true,

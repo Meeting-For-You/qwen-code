@@ -117,6 +117,17 @@ export function isSessionPrRefreshEnabledByEnv(
 }
 
 /**
+ * Hosts whose UI must not offer content generated outside a user prompt (for
+ * example the Web Shell suggestion to continue in a new session) opt out with
+ * `QWEN_SERVE_DISABLE_SESSION_GENERATION=1`.
+ */
+export function isSessionGenerationEnabledByEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return env['QWEN_SERVE_DISABLE_SESSION_GENERATION'] !== '1';
+}
+
+/**
  * Subset of `ServeFeature` whose advertisement depends on runtime config
  * (currently just `require_auth`, which is announced only when the
  * daemon was started with `--require-auth`). Each entry pairs the
