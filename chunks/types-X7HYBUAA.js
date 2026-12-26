@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{WorkspacePermissionRulesSessionRequiredError,WorkspaceProjectHooksChangedError,WorkspaceProjectHooksNotPendingError,WorkspaceSettingsPartialPersistError,WorkspaceSkillNotFoundError,WorkspaceTrustGrantIneffectiveError,mapWorkspaceSkillToggleError}from"./chunk-WAH4S5HZ.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{WorkspacePermissionRulesSessionRequiredError,WorkspaceProjectHooksChangedError,WorkspaceProjectHooksNotPendingError,WorkspaceSettingsPartialPersistError,WorkspaceSkillNotFoundError,WorkspaceTrustGrantIneffectiveError,mapWorkspaceSkillToggleError};

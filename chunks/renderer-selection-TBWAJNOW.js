@@ -1,0 +1,8 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{MIN_BUN_VERSION,OPEN_TUI_RENDERER_VALUE,TUI_RENDERER_ENV_VAR,TUI_RENDERER_STRICT_ENV_VAR,compareVersions,isOpenTuiRuntimeSupported,parseVersion}from"./chunk-2HLVSWM6.js";import{init_esbuild_shims}from"./chunk-VKDAXTCZ.js";import{__name}from"./chunk-KBWJGX7I.js";init_esbuild_shims();function selectTuiRenderer(envValue=process.env[TUI_RENDERER_ENV_VAR],probe,env=process.env){const requested=envValue?.trim().toLowerCase();const strictValue=env[TUI_RENDERER_STRICT_ENV_VAR]?.trim().toLowerCase();const strict=strictValue==="1"||strictValue==="true";if(requested!==OPEN_TUI_RENDERER_VALUE){return{renderer:"ink",reason:requested?`${TUI_RENDERER_ENV_VAR}=${envValue} is not "${OPEN_TUI_RENDERER_VALUE}"`:`${TUI_RENDERER_ENV_VAR} is not set`,strict}}if(!isOpenTuiRuntimeSupported(probe)){if(strict){throw new Error(`${TUI_RENDERER_ENV_VAR}=${OPEN_TUI_RENDERER_VALUE} was requested, but this runtime cannot initialize the OpenTUI native FFI (needs Bun >= ${MIN_BUN_VERSION}) and ${TUI_RENDERER_STRICT_ENV_VAR} forbids the silent ink fallback`)}return{renderer:"ink",reason:`OpenTUI requested but the runtime cannot initialize its native FFI (needs Bun >= ${MIN_BUN_VERSION})`,strict}}return{renderer:"opentui",reason:`${TUI_RENDERER_ENV_VAR}=${OPEN_TUI_RENDERER_VALUE} on a supported runtime`,strict}}__name(selectTuiRenderer,"selectTuiRenderer");export{OPEN_TUI_RENDERER_VALUE,TUI_RENDERER_ENV_VAR,TUI_RENDERER_STRICT_ENV_VAR,compareVersions,isOpenTuiRuntimeSupported,parseVersion,selectTuiRenderer};
+/**
+ * @license
+ * Copyright 2026 Qwen
+ * SPDX-License-Identifier: Apache-2.0
+ */

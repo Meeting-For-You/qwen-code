@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{addDaemonLink,daemonLinkUrl,daemonLinksPath,readDaemonLinks,removeDaemonLink}from"./chunk-MEBP7VZA.js";import"./chunk-QLTBZOUJ.js";import"./chunk-2FI765HW.js";import"./chunk-3SHHYK7S.js";import"./chunk-5DMGJRWF.js";import"./chunk-ERGT5BD3.js";import"./chunk-GFPL7LQD.js";import"./chunk-LW4DDUCE.js";import"./chunk-CDBR6ZU5.js";import"./chunk-IW42JZ54.js";import"./chunk-I4H7NUVP.js";import"./chunk-A4EOZ7PG.js";import"./chunk-A2PAQSRD.js";import"./chunk-XRNFRYQG.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{addDaemonLink,daemonLinkUrl,daemonLinksPath,readDaemonLinks,removeDaemonLink};

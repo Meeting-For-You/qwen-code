@@ -1,0 +1,8 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{init_esbuild_shims}from"./chunk-VKDAXTCZ.js";import{__name}from"./chunk-KBWJGX7I.js";init_esbuild_shims();var AUDIO_MIME_ALIASES={"audio/x-wav":"audio/wav","audio/wave":"audio/wav","audio/vnd.wave":"audio/wav","audio/x-mp3":"audio/mpeg","audio/x-mpeg":"audio/mpeg","audio/mpeg3":"audio/mpeg","audio/x-ogg":"audio/ogg","audio/x-flac":"audio/flac","audio/x-aac":"audio/aac","audio/x-m4a":"audio/m4a"};var CANONICAL_AUDIO_MIME_TO_FORMAT={"audio/wav":"wav","audio/mpeg":"mp3","audio/mp3":"mp3","audio/aac":"aac","audio/flac":"flac","audio/ogg":"ogg","audio/mp4":"m4a","audio/m4a":"m4a","audio/webm":"webm"};function normalizeMediaMimeType(mimeType){if(typeof mimeType!=="string"){return void 0}const semicolonIndex=mimeType.indexOf(";");const baseType=semicolonIndex>=0?mimeType.slice(0,semicolonIndex):mimeType;const normalized=baseType.trim().toLowerCase();return Object.hasOwn(AUDIO_MIME_ALIASES,normalized)?AUDIO_MIME_ALIASES[normalized]:normalized}__name(normalizeMediaMimeType,"normalizeMediaMimeType");function resolveAudioMimeAndFormat(mimeType){const canonical=normalizeMediaMimeType(mimeType);if(!canonical||!Object.hasOwn(CANONICAL_AUDIO_MIME_TO_FORMAT,canonical)){return void 0}return{mimeType:canonical,format:CANONICAL_AUDIO_MIME_TO_FORMAT[canonical]}}__name(resolveAudioMimeAndFormat,"resolveAudioMimeAndFormat");function stripBase64DataUriPrefix(data){return data.replace(/^data:[^,]*;base64,/i,"")}__name(stripBase64DataUriPrefix,"stripBase64DataUriPrefix");export{normalizeMediaMimeType,resolveAudioMimeAndFormat,stripBase64DataUriPrefix};
+/**
+ * @license
+ * Copyright 2026 Qwen Team
+ * SPDX-License-Identifier: Apache-2.0
+ */

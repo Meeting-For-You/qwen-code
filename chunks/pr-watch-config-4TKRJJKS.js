@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{InvalidSessionPrWatchConfigError,PR_TRANSITION_TYPES,SESSION_PR_WATCH_EVENTS_ENV,SESSION_PR_WATCH_WAKE_DORMANT_ENV,prWatchChannelsSignature,resolvePrWatchSubscription,resolveSessionPrWatchConfig}from"./chunk-NC6GUIZJ.js";import"./chunk-JW4GFZBO.js";import"./chunk-FKMFHADW.js";import"./chunk-KZSUHQLD.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{InvalidSessionPrWatchConfigError,PR_TRANSITION_TYPES,SESSION_PR_WATCH_EVENTS_ENV,SESSION_PR_WATCH_WAKE_DORMANT_ENV,prWatchChannelsSignature,resolvePrWatchSubscription,resolveSessionPrWatchConfig};

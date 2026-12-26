@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{TranscriptProjectionInputError,createStreamingChatRecordProjector,projectChatRecordsToDaemonTranscript,projectChatRecordsToDaemonTranscriptAsync}from"./chunk-BOHJPXWF.js";import"./chunk-KA74EERF.js";import"./chunk-BVPCVR2A.js";import"./chunk-T7M2F3S6.js";import"./chunk-YXCH4THE.js";import"./chunk-DNV3R7E4.js";import"./chunk-T7CHK6C2.js";import"./chunk-6RO5T42F.js";import"./chunk-QGNP4SFX.js";import"./chunk-L6UXVK7Z.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{TranscriptProjectionInputError,createStreamingChatRecordProjector,projectChatRecordsToDaemonTranscript,projectChatRecordsToDaemonTranscriptAsync};

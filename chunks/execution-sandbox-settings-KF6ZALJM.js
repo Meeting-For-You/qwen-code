@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{BWRAP_MIGRATION_MESSAGE,InvalidExecutionSandboxConfigError,assertExecutionSandboxSupported,parseExecutionSandboxSettings,readBareModeOperatorSettings,readOperatorSandboxSettings,selectOperatorCatalogRefresh,selectOperatorExecutionSandbox,stripUtf8Bom,validateExecutionSandboxSelection}from"./chunk-ULZY2WCI.js";import"./chunk-ERGT5BD3.js";import"./chunk-XRNFRYQG.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{BWRAP_MIGRATION_MESSAGE,InvalidExecutionSandboxConfigError,assertExecutionSandboxSupported,parseExecutionSandboxSettings,readBareModeOperatorSettings,readOperatorSandboxSettings,selectOperatorCatalogRefresh,selectOperatorExecutionSandbox,stripUtf8Bom,validateExecutionSandboxSelection};

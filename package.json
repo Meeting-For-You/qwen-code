@@ -1,0 +1,78 @@
+{
+  "name": "@qwen-code/qwen-code",
+  "version": "0.29.10",
+  "description": "Qwen Code - AI-powered coding assistant",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QwenLM/qwen-code.git"
+  },
+  "type": "module",
+  "main": "cli.js",
+  "bin": {
+    "qwen": "cli-entry.js"
+  },
+  "files": [
+    "cli-entry.js",
+    "cli.js",
+    "execution-worker.js",
+    "fzfWorker.js",
+    "glob-search-worker.js",
+    "codeModeHost.js",
+    "mod-worker.js",
+    "sandboxBwrapRelay.js",
+    "sandboxLandlockRelay.js",
+    "sandboxFileWorker.js",
+    "mem0",
+    "generated-ui",
+    "chunks",
+    "vendor",
+    "*.sb",
+    "README.md",
+    "LICENSE",
+    "locales",
+    "examples",
+    "bundled",
+    "web-shell",
+    "opentui-assets/@opentui/core",
+    "opentui-assets/web-tree-sitter",
+    "opentui-assets/@opentui/core-darwin-arm64",
+    "opentui-assets/@opentui/core-darwin-x64",
+    "opentui-assets/@opentui/core-linux-arm64",
+    "opentui-assets/@opentui/core-linux-x64"
+  ],
+  "config": {
+    "sandboxImageUri": "ghcr.io/qwenlm/qwen-code:0.29.10"
+  },
+  "dependencies": {},
+  "optionalDependencies": {
+    "@oven/bun-darwin-aarch64": "1.4.4",
+    "@oven/bun-darwin-x64": "1.4.4",
+    "@oven/bun-linux-aarch64": "1.4.4",
+    "@oven/bun-linux-x64": "1.4.4",
+    "@qwen-code/native-linux-x64": "0.29.10",
+    "@qwen-code/native-linux-arm64": "0.29.10",
+    "@qwen-code/native-linux-riscv64": "0.29.10",
+    "@qwen-code/native-darwin-arm64": "0.29.10",
+    "@qwen-code/native-darwin-x64": "0.29.10",
+    "@qwen-code/native-win32-x64": "0.29.10",
+    "@qwen-code/audio-capture": "0.29.10",
+    "@lydell/node-pty": "1.2.0-beta.10",
+    "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+    "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+    "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+    "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+    "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+    "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+    "@teddyzhu/clipboard": "0.0.5",
+    "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+    "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+    "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+    "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+    "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+    "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5",
+    "sharp": "0.35.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
