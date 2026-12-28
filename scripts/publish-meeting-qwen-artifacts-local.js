@@ -44,7 +44,7 @@ export const DEFAULTS = {
 export const KINDS = {
   web: {
     packager: 'package-meeting-qwen-web-artifacts.js',
-    assetCount: 4,
+    assetCount: 2,
     install: true,
   },
   runtime: {
@@ -53,6 +53,22 @@ export const KINDS = {
     install: false,
   },
 };
+
+export function resolvePnpmSpec(sourceDir) {
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(sourceDir, 'package.json'), 'utf8'),
+    );
+    const match =
+      typeof pkg.packageManager === 'string'
+        ? pkg.packageManager.match(/^(pnpm@[^+]+)/)
+        : null;
+    if (match) return match[1];
+  } catch {
+    // Fall through to default pinned pnpm version.
+  }
+  return 'pnpm@11.24.0';
+}
 
 if (isMainModule(import.meta.url)) {
   try {
@@ -354,25 +370,51 @@ export async function publish(options) {
     });
 
     if (kindConfig.install) {
+      const pnpmSpec = resolvePnpmSpec(sourceDir);
       console.log(
-        '==> npm ci (applies patches, builds every workspace package)',
+        `==> ${pnpmSpec} install & build @qwen-code/web-shell`,
       );
-      // The source tree's install scripts run as this user. Give them an empty
-      // HOME so they do not see ~/.aliyun, keeping the real npm cache.
+      // The source tree's install/build scripts run as this user. Give them an
+      // empty HOME so they do not see ~/.aliyun, keeping the real npm cache.
       const home = path.join(workDir, 'home');
       fs.mkdirSync(home);
       const npmCache = run('npm', ['config', 'get', 'cache'], {
         quiet: true,
       }).trim();
+      const pnpmStore = run('npx', ['-y', pnpmSpec, 'store', 'path'], {
+        quiet: true,
+      }).trim();
+      const buildEnv = {
+        ...process.env,
+        HOME: home,
+        npm_config_cache: npmCache,
+        pnpm_config_store_dir: pnpmStore,
+      };
+      run('npx', ['-y', pnpmSpec, 'install', '--frozen-lockfile'], {
+        cwd: sourceDir,
+        env: buildEnv,
+      });
       run(
-        'npm',
-        ['--prefix', sourceDir, 'ci', '--no-audit', '--progress=false'],
-        { env: { ...process.env, HOME: home, npm_config_cache: npmCache } },
+        'npx',
+        ['-y', pnpmSpec, '--filter', '@qwen-code/web-shell...', 'build'],
+        {
+          cwd: sourceDir,
+          env: buildEnv,
+        },
       );
       if (
         run(
           'git',
-          ['-C', sourceDir, 'status', '--porcelain', '--untracked-files=no'],
+          [
+            '-C',
+            sourceDir,
+            'status',
+            '--porcelain',
+            '--untracked-files=no',
+            '--',
+            '.',
+            ':!packages/web-shell/NOTICES.txt',
+          ],
           { quiet: true },
         ).trim()
       ) {

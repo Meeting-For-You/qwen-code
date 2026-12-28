@@ -8,8 +8,6 @@ import path from 'node:path';
 import { fail, isMainModule, readOptionValue } from './release-script-utils.js';
 
 const packageSpecs = [
-  { id: 'sdk', directory: 'packages/sdk-typescript', name: '@qwen-code/sdk' },
-  { id: 'webui', directory: 'packages/webui', name: '@qwen-code/webui' },
   {
     id: 'web-shell',
     directory: 'packages/web-shell',
@@ -38,7 +36,7 @@ function main(argv) {
 function printUsage() {
   console.log(`Usage: node scripts/package-meeting-qwen-web-artifacts.js [options]
 
-Builds a self-contained SDK, WebUI, and Web Shell package set for a fixed Qwen source commit.
+Builds a self-contained Web Shell package artifact for a fixed Qwen source commit.
 
 Options:
   --out-dir PATH          New output directory for tarballs and manifest.json.
@@ -153,15 +151,8 @@ function buildArtifactPlan(options, manifests) {
   return { baseUrl, artifacts };
 }
 
-function rewritePackageManifest(manifest, artifact) {
-  const rewritten = structuredClone(manifest);
-  if (artifact.id === 'webui') {
-    rewritten.dependencies = {
-      ...rewritten.dependencies,
-      '@qwen-code/sdk': artifact.sdkPackageUrl,
-    };
-  }
-  return rewritten;
+function rewritePackageManifest(manifest) {
+  return structuredClone(manifest);
 }
 
 function packageArtifacts(
@@ -183,9 +174,6 @@ function packageArtifacts(
     manifests.set(spec.id, JSON.parse(fs.readFileSync(manifestPath, 'utf8')));
   }
   const plan = buildArtifactPlan(normalized, manifests);
-  const byId = new Map(
-    plan.artifacts.map((artifact) => [artifact.id, artifact]),
-  );
   const stagingDir = fs.mkdtempSync(
     path.join(os.tmpdir(), 'meeting-qwen-pack-'),
   );
@@ -203,14 +191,7 @@ function packageArtifacts(
       );
       fs.writeFileSync(
         stagedManifestPath,
-        `${JSON.stringify(
-          rewritePackageManifest(stagedManifest, {
-            ...artifact,
-            sdkPackageUrl: byId.get('sdk').packageUrl,
-          }),
-          null,
-          2,
-        )}\n`,
+        `${JSON.stringify(rewritePackageManifest(stagedManifest), null, 2)}\n`,
       );
       run(
         'npm',
@@ -221,12 +202,7 @@ function packageArtifacts(
       if (!fs.existsSync(archivePath)) {
         fail(`npm pack did not create ${artifact.file}`);
       }
-      verifyPackedManifest(
-        archivePath,
-        artifact,
-        byId.get('sdk').packageUrl,
-        run,
-      );
+      verifyPackedManifest(archivePath, artifact, run);
     }
     const artifacts = plan.artifacts.map((artifact) => ({
       file: artifact.file,
@@ -261,7 +237,14 @@ function assertSourceRevision(rootDir, sourceSha, run) {
 function assertCleanSourceTree(rootDir, run) {
   const changes = run(
     'git',
-    ['status', '--porcelain', '--untracked-files=no'],
+    [
+      'status',
+      '--porcelain',
+      '--untracked-files=no',
+      '--',
+      '.',
+      ':!packages/web-shell/NOTICES.txt',
+    ],
     rootDir,
   ).trim();
   if (changes) {
@@ -271,7 +254,7 @@ function assertCleanSourceTree(rootDir, run) {
   }
 }
 
-function verifyPackedManifest(archivePath, artifact, sdkPackageUrl, run) {
+function verifyPackedManifest(archivePath, artifact, run) {
   const manifestText = run(
     'tar',
     ['-xOf', archivePath, 'package/package.json'],
@@ -290,14 +273,6 @@ function verifyPackedManifest(archivePath, artifact, sdkPackageUrl, run) {
     fail(`${artifact.file} package identity does not match its artifact plan`);
   }
   assertNoLocalOrGitDependencies(manifest, artifact.file);
-  if (
-    artifact.id === 'webui' &&
-    manifest.dependencies?.['@qwen-code/sdk'] !== sdkPackageUrl
-  ) {
-    fail(
-      `${artifact.file} must depend on the SDK artifact from the same source revision`,
-    );
-  }
 }
 
 function assertNoLocalOrGitDependencies(manifest, file) {

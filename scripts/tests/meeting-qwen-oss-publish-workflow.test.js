@@ -27,7 +27,10 @@ describe('Meeting Qwen OSS publication workflow', () => {
       'npm --prefix publisher ci --ignore-scripts --no-audit --progress=false',
     );
     expect(workflow).toContain(
-      'npm --prefix source ci --no-audit --progress=false',
+      'npx -y pnpm@11.24.0 --dir source install --frozen-lockfile',
+    );
+    expect(workflow).toContain(
+      'npx -y pnpm@11.24.0 --dir source --filter @qwen-code/web-shell... build',
     );
     expect(workflow).toContain('cd publisher');
     expect(workflow).toContain(
@@ -43,7 +46,6 @@ describe('Meeting Qwen OSS publication workflow', () => {
     expect(workflow).toContain(
       "artifact_dir='publisher/dist/meeting-qwen-oss-artifacts'",
     );
-    expect(workflow).toContain('expected_assets=4');
     expect(workflow).toContain('expected_assets=2');
     expect(workflow).toContain('--no-overwrite');
     expect(workflow).toContain('--inherit-bucket-acl');

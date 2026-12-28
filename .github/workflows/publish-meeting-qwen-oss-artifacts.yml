@@ -73,9 +73,9 @@ jobs:
       - name: 'Build web source'
         if: "${{ inputs.artifact_kind == 'web' }}"
         run: |-
-          npm --prefix source ci --no-audit --progress=false
-          git -C source diff --exit-code
-          test -z "$(git -C source status --porcelain --untracked-files=no)"
+          npx -y pnpm@11.24.0 --dir source install --frozen-lockfile
+          npx -y pnpm@11.24.0 --dir source --filter @qwen-code/web-shell... build
+          test -z "$(git -C source status --porcelain --untracked-files=no -- . ':!packages/web-shell/NOTICES.txt')"
 
       - name: 'Verify artifact packager'
         run: |-
@@ -136,7 +136,7 @@ jobs:
           set -euo pipefail
           artifact_dir='publisher/dist/meeting-qwen-oss-artifacts'
           mapfile -t assets < <(find "$artifact_dir" -maxdepth 1 -type f \( -name '*.tgz' -o -name manifest.json \) -print | sort)
-          if [ "$ARTIFACT_KIND" = 'web' ]; then expected_assets=4; else expected_assets=2; fi
+          if [ "$ARTIFACT_KIND" = 'web' ]; then expected_assets=2; else expected_assets=2; fi
           test "${#assets[@]}" = "$expected_assets"
           existing=0
           for asset in "${assets[@]}"; do

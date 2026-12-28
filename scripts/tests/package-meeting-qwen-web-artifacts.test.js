@@ -29,38 +29,28 @@ describe('Meeting Qwen OSS package artifacts', () => {
     );
   });
 
-  it('builds the SDK, WebUI, and Web Shell closure from one source revision', () => {
+  it('builds the Web Shell artifact plan from one source revision', () => {
     const plan = buildArtifactPlan(
       options,
       new Map([
-        ['sdk', { name: '@qwen-code/sdk', version: '0.1.8' }],
-        ['webui', { name: '@qwen-code/webui', version: '0.22.2' }],
-        ['web-shell', { name: '@qwen-code/web-shell', version: '0.22.2' }],
+        ['web-shell', { name: '@qwen-code/web-shell', version: '0.29.10' }],
       ]),
     );
 
     expect(plan.artifacts.map((artifact) => artifact.file)).toEqual([
-      'qwen-code-sdk-0.1.8.tgz',
-      'qwen-code-webui-0.22.2.tgz',
-      'qwen-code-web-shell-0.22.2.tgz',
+      'qwen-code-web-shell-0.29.10.tgz',
     ]);
   });
 
-  it('rewrites the WebUI local SDK dependency to the versioned OSS artifact', () => {
-    const rewritten = rewritePackageManifest(
-      {
-        name: '@qwen-code/webui',
-        dependencies: { '@qwen-code/sdk': 'file:../sdk-typescript' },
-      },
-      {
-        id: 'webui',
-        sdkPackageUrl: `${artifactBaseUrl(options)}/qwen-code-sdk-0.1.8.tgz`,
-      },
-    );
+  it('clones the package manifest without mutating the input', () => {
+    const original = {
+      name: '@qwen-code/web-shell',
+      peerDependencies: { '@qwen-code/sdk': '>=0.1.8' },
+    };
+    const rewritten = rewritePackageManifest(original);
 
-    expect(rewritten.dependencies['@qwen-code/sdk']).toBe(
-      `${artifactBaseUrl(options)}/qwen-code-sdk-0.1.8.tgz`,
-    );
+    expect(rewritten).toEqual(original);
+    expect(rewritten).not.toBe(original);
   });
 
   it.each([
