@@ -1,0 +1,3 @@
+// Force strict mode and setup for ESM
+"use strict";
+import{isLocalIdentity,pidFilePath,readPidfileNamespaceId,readPidfileProcessToken,readServiceInfo,removeServeServiceInfo,removeServiceInfo,reserveServeServiceInfo,signalService,waitForExit,writeServeServiceInfo,writeServiceInfo}from"./chunk-EBX4E4OK.js";import"./chunk-Y2OWHZIS.js";import"./chunk-YIW3H46P.js";import"./chunk-A4EOZ7PG.js";import"./chunk-A2PAQSRD.js";import"./chunk-XRNFRYQG.js";import"./chunk-VKDAXTCZ.js";import"./chunk-KBWJGX7I.js";export{isLocalIdentity,pidFilePath,readPidfileNamespaceId,readPidfileProcessToken,readServiceInfo,removeServeServiceInfo,removeServiceInfo,reserveServeServiceInfo,signalService,waitForExit,writeServeServiceInfo,writeServiceInfo};
