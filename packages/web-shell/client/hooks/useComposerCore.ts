@@ -104,6 +104,7 @@ import {
   inputHighlight,
   inputHighlightTheme,
 } from '../extensions/inputHighlight';
+import { cjkWordNavigation } from '../extensions/cjkWordNavigation';
 import { getShadowAwareActiveElement, isEditableTarget } from '../utils/dom';
 import {
   caretGraphemeColumn,
@@ -4954,6 +4955,7 @@ export function useComposerCore(
           }),
         ),
         Prec.highest(submitKeymap),
+        Prec.high(cjkWordNavigation(() => languageRef.current)),
         minimalSetup,
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
