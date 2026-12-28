@@ -556,20 +556,20 @@ describe('POST /file/upload', () => {
   it('rejects an oversized declared Content-Length with the upload 413 envelope', async () => {
     // Declare a Content-Length above the cap while sending a tiny body. The
     // admission gate rejects on the header alone, before buffering, so no
-    // 50 MiB transfer (and no client EPIPE) is needed to exercise the path.
+    // 100 MiB transfer (and no client EPIPE) is needed to exercise the path.
     const res = await request(h.app)
       .post('/file/upload')
       .set('Host', loopbackHost())
       .set('Authorization', 'Bearer secret')
       .set('Content-Type', 'application/octet-stream')
-      .set('Content-Length', String(50 * 1024 * 1024 + 1))
+      .set('Content-Length', String(100 * 1024 * 1024 + 1))
       .query({ path: 'big.bin' })
       .send(Buffer.from('x'));
     expect(res.status).toBe(413);
     expect(res.body).toMatchObject({
       errorKind: 'file_too_large',
       status: 413,
-      maxBytes: 50 * 1024 * 1024,
+      maxBytes: 100 * 1024 * 1024,
     });
     expect(res.body.error).not.toContain('10 MB');
     await expect(
@@ -1060,7 +1060,7 @@ describe('POST /file/upload', () => {
     // The inclusive acceptance boundary across all three size checks:
     // admission Content-Length pre-check, express.raw limit, and the fs
     // layer's enforceWriteSize all use strict `>`.
-    const data = Buffer.alloc(50 * 1024 * 1024, 3);
+    const data = Buffer.alloc(100 * 1024 * 1024, 3);
     const res = await upload('exact.bin').send(data);
     expect(res.status).toBe(201);
     expect(res.body.sizeBytes).toBe(data.length);
@@ -1345,7 +1345,7 @@ describe('POST /file/upload', () => {
       const res = await sendChunkedUpload(
         h.app,
         `big-${i}.bin`,
-        50 * 1024 * 1024 + 1,
+        100 * 1024 * 1024 + 1,
       );
       expect(res.status).toBe(413);
       expect(JSON.parse(res.body)).toMatchObject({
@@ -1488,7 +1488,7 @@ describe('POST /file/upload HTTP concurrency gate (end-to-end)', () => {
       const chunked = await sendChunkedUpload(
         app,
         'chunked.bin',
-        50 * 1024 * 1024 + 1,
+        100 * 1024 * 1024 + 1,
       );
       expect(chunked.status).toBe(429);
       expect(JSON.parse(chunked.body)).toMatchObject({
@@ -1537,7 +1537,7 @@ describe('fileUploadBodyParser 413 (oversized buffered body)', () => {
     app.post('/upload', fileUploadBodyParser(), (req, res) => {
       res.status(200).json({ ok: true, size: (req.body as Buffer).length });
     });
-    const oversized = Buffer.alloc(50 * 1024 * 1024 + 1);
+    const oversized = Buffer.alloc(100 * 1024 * 1024 + 1);
     const res = await request(app)
       .post('/upload')
       .set('Content-Type', 'application/octet-stream')
@@ -1546,7 +1546,7 @@ describe('fileUploadBodyParser 413 (oversized buffered body)', () => {
     expect(res.body).toMatchObject({
       errorKind: 'file_too_large',
       status: 413,
-      maxBytes: 50 * 1024 * 1024,
+      maxBytes: 100 * 1024 * 1024,
     });
   });
 

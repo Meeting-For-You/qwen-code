@@ -2773,7 +2773,7 @@ describe('WorkspaceFileSystem - writeBytesAtomic', () => {
   });
 
   it('accepts a payload above the 5 MiB text cap (binary policy applies)', async () => {
-    // 6 MiB > MAX_WRITE_BYTES (5 MiB) but <= MAX_UPLOAD_BYTES (50 MiB):
+    // 6 MiB > MAX_WRITE_BYTES (5 MiB) but <= MAX_UPLOAD_BYTES (100 MiB):
     // proves the byte path does not reuse the text-write default.
     const data = Buffer.alloc(6 * 1024 * 1024, 7);
     const r = await h.fs.resolve('big.bin', 'write');
@@ -2783,7 +2783,7 @@ describe('WorkspaceFileSystem - writeBytesAtomic', () => {
   });
 
   it('rejects a payload above MAX_UPLOAD_BYTES with file_too_large', async () => {
-    const data = Buffer.alloc(50 * 1024 * 1024 + 1);
+    const data = Buffer.alloc(100 * 1024 * 1024 + 1);
     const r = await h.fs.resolve('too-big.bin', 'write');
     const err = await h.fs.writeBytesAtomic(r, data).catch((e: unknown) => e);
     expect(isFsError(err)).toBe(true);
@@ -2949,7 +2949,7 @@ describe('WorkspaceFileSystem - writeBytesAtomic', () => {
 
     const tooBig = await h.fs.resolve('audit-big.bin', 'write');
     await h.fs
-      .writeBytesAtomic(tooBig, Buffer.alloc(50 * 1024 * 1024 + 1))
+      .writeBytesAtomic(tooBig, Buffer.alloc(100 * 1024 * 1024 + 1))
       .catch(() => {});
     const denied = h.events.find(
       (e) =>

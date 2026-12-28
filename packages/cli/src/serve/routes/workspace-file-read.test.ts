@@ -698,7 +698,7 @@ describe('capability advertisement', () => {
       expect(res.body.features).toContain('workspace_file_upload');
       // The upload byte cap is advertised alongside the feature.
       expect(res.body.limits?.maxWorkspaceFileUploadBytes).toBe(
-        50 * 1024 * 1024,
+        100 * 1024 * 1024,
       );
     } finally {
       await teardown(h);

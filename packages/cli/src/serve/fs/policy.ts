@@ -70,7 +70,7 @@ export const MAX_WRITE_BYTES = 5 * 1024 * 1024;
  * boundary share this single constant so a request buffered under the parser
  * cap is never rejected later under a different limit.
  */
-export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 /**
  * Sample size used for content-based binary detection. Aligned with
